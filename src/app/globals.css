@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/* HybridCart AI: warm ivory surfaces, ink text, ONE deep clay accent (--primary).
+   Status colours only: green = on-device, amber = cloud, red = error. */
+:root {
+  --background: #f7f3ea;
+  --surface: #fffdf8;
+  --foreground: #1f1b16;
+  --muted: #f1ebdf;
+  --muted-foreground: #5f574c;
+  --border: #e4dac8;
+  --ring: #a0482b;
+  --primary: #a0482b;
+  --primary-hover: #873c23;
+  --primary-foreground: #fffdf8;
+  --primary-soft: #f6e6dc;
+
+  --local: #2e7d4f;
+  --local-soft: #e7f2ea;
+  --cloud: #b7791f;
+  --cloud-soft: #fbf1dd;
+  --danger: #b42318;
+  --danger-soft: #fcebe8;
+  --idle: #9b9282;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-local: var(--local);
+  --color-local-soft: var(--local-soft);
+  --color-cloud: var(--cloud);
+  --color-cloud-soft: var(--cloud-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-idle: var(--idle);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Short, readable transitions for state changes on a demo video. */
+@keyframes pill-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-pill-in {
+  animation: pill-in 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pill-in {
+    animation: none;
+  }
+}

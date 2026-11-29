@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// Pudavai Match — Firestore security rules.
+//
+// A signed-in user may read and write their own run history, and nothing else
+// in the database is reachable from a client.
+//
+// These rules are the SECOND line of defence for her privacy, not the first.
+// Her photo and her words never reach Firestore at all: src/state/hybrid-store.tsx
+// redacts before it calls save(), and for a private run it writes only the
+// purpose line (see "Private data (her photo/words) is never written to the run
+// store, not even redacted").
+//
+// Collection coupling: the client path is users/{uid}/{NEXT_PUBLIC_RUNS_COLLECTION}
+// and defaults to "runs". If that flag is ever changed, the collection name
+// below must change with it, or every write will be denied.
+//
+// Deploy with: firebase deploy --only firestore:rules
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid}/runs/{runId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      // The document's own uid field must match the path it is written to, so a
+      // run cannot be filed into another user's history.
+      function uidMatchesPath() {
+        return request.resource.data.uid == uid;
+      }
+
+      allow get, list: if isOwner();
+      allow create, update: if isOwner() && uidMatchesPath();
+      allow delete: if isOwner();
+    }
+
+    // No rule grants access to anything else, including the users/{uid}
+    // document itself. Firestore denies by default; this is written out so the
+    // intent is visible rather than implied. It does not override the rule
+    // above: Firestore evaluates matching rules as OR, never as a veto.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,19 +1,17 @@
 "use client";
 
 /**
- * Single client-side store for HybridCart AI. Holds runtime capability
- * (network, Gemini Nano), Remote Config, cloud permission, the local profile,
- * orders and request history, and exposes actions. Components read from
- * useHybrid(); they never call Firebase directly.
+ * Single client-side store for Pudavai Match. Holds runtime capability
+ * (network, Gemini Nano), Remote Config, cloud permission and request
+ * history, and exposes actions. Components read from useHybrid(); they never
+ * call Firebase directly.
  *
  * Privacy guarantees enforced HERE (no module can bypass them):
  *  1. Routing goes through decideRoute(), which pins every request to
  *     ONLY_ON_DEVICE unless the shopper allowed the cloud.
  *  2. Whenever the SDK mode could reach the cloud (anything but
- *     ONLY_ON_DEVICE), the FINAL prompt is passed through redact() and the
- *     local profile is withheld. Only ONLY_ON_DEVICE prompts get the profile.
- *  3. History written to the (cloud) RunStore holds redacted text only; orders
- *     never contain the address or the profile.
+ *     ONLY_ON_DEVICE), the FINAL prompt is passed through redact().
+ *  3. History written to the (cloud) RunStore holds redacted text only.
  *  4. (Pudavai) Requests carry a data class; the router pins private images to
  *     ONLY_ON_DEVICE whatever the toggle or consent, and the gate (lib/pudavai/gate)
  *     refuses any cloud-capable request that carries an image, or anything but
@@ -27,7 +25,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { getServices, decideRoute } from "@/lib/firebase";
@@ -39,24 +36,17 @@ import type {
   ContentPart,
   DataClass,
   DemoUser,
-  MatchedOption,
   ModeToggle,
   NanoStatus,
-  Order,
-  PriceQuote,
   RemoteConfigValues,
   RouteDecision,
   RunResult,
   SavedRun,
   SchemaId,
-  ShoppingProfile,
-  ShoppingRequirement,
   TaskType,
 } from "@/lib/hybrid/types";
 import { getModule, MODULES } from "@/modules/registry";
 import { redact } from "@/modules/private-redact";
-import { ProfileStore, toLocalContext } from "@/lib/shop/profile";
-import { profileFieldsUsed } from "@/lib/shop/match";
 import { appConfig } from "@/lib/config";
 import { checkGate, previewParts } from "@/lib/pudavai/gate";
 
@@ -73,11 +63,11 @@ export interface AskRequest {
   taskType: TaskType;
   /** This step only makes sense in the cloud (e.g. wider market search). */
   forceCloud?: boolean;
-  /** Profile is used on-device for re-ranking after this call (Inspector reporting). */
-  rerankWithProfile?: boolean;
   /**
-   * Build the prompt. `localContext` is the on-device profile summary, or null
-   * on any path that may reach the cloud. Not used when `parts` is given.
+   * Build the prompt. `localContext` is always null now that the shopping
+   * profile is gone; the parameter is kept so every module builds prompts the
+   * same way and a future on-device context has somewhere to go.
+   * Not used when `parts` is given.
    */
   buildPrompt?(text: string, localContext: string | null): string;
   /** Mock backend only. */
@@ -123,51 +113,6 @@ export interface ConsentRequest {
   redactedFields: { tag: string; count: number }[];
 }
 
-export type ShopStep = 1 | 2 | 3 | 4;
-
-export interface ShopState {
-  step: ShopStep;
-  requirement: ShoppingRequirement | null;
-  options: MatchedOption[];
-  /** Engine that produced the breakdown / the latest search. */
-  foundBy: "on_device" | "in_cloud" | null;
-  widened: boolean;
-  quantity: number;
-  selectedProductId: string | null;
-  selectedSellerId: string | null;
-  size: string | null;
-  color: string | null;
-  orderId: string | null;
-}
-
-export interface CompareState {
-  selected: string[];
-  priorities: string;
-  explain: RunResult | null;
-  market: RunResult | null;
-}
-
-const INITIAL_SHOP: ShopState = {
-  step: 1,
-  requirement: null,
-  options: [],
-  foundBy: null,
-  widened: false,
-  quantity: 1,
-  selectedProductId: null,
-  selectedSellerId: null,
-  size: null,
-  color: null,
-  orderId: null,
-};
-
-const INITIAL_COMPARE: CompareState = {
-  selected: ["el-hp-quietwave-700", "el-hp-pulse-air"],
-  priorities: "",
-  explain: null,
-  market: null,
-};
-
 interface HybridState {
   user: DemoUser | null;
   online: boolean;
@@ -188,11 +133,9 @@ interface HybridState {
   liveDecision: RouteDecision;
   lastRequest: LastRequest | null;
   runs: SavedRun[];
-  orders: Order[];
   syncing: boolean;
-  profile: ShoppingProfile;
-  shop: ShopState;
-  compare: CompareState;
+  /** Last run-history sync failure, shown in the sidebar. null when healthy. */
+  syncError: string | null;
   inspectorOpen: boolean;
   backend: "mock" | "firebase";
   /** Every completed AI call this session (newest first). */
@@ -210,21 +153,6 @@ interface HybridActions {
   resolveConsent(choice: "deny" | "once" | "always"): void;
   ask(req: AskRequest): Promise<RunResult | null>;
   clearError(): void;
-  setShop(patch: Partial<ShopState>): void;
-  resetShop(): void;
-  setCompare(patch: Partial<CompareState>): void;
-  placeOrder(o: {
-    productId: string;
-    productName: string;
-    sellerName: string;
-    unit: "piece" | "metre";
-    quantity: number;
-    size?: string;
-    color?: string;
-    price: PriceQuote;
-  }): Promise<Order>;
-  advanceOrder(id: string): Promise<void>;
-  openOrder(id: string): void;
   openRun(run: SavedRun): void;
   deleteRun(id: string): Promise<void>;
   downloadModel(): Promise<void>;
@@ -256,6 +184,7 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
   const [nano, setNano] = useState<NanoStatus>("ready");
   const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
   const [appCheck, setAppCheck] = useState<AppCheckStatus>("pending");
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [rc, setRcSnap] = useState<RemoteConfigSnapshot>({
     values: REMOTE_CONFIG_DEFAULTS,
     fetchedAt: 0,
@@ -271,13 +200,9 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
   const [error, setError] = useState<RunError | null>(null);
   const [lastRequest, setLastRequest] = useState<LastRequest | null>(null);
   const [runs, setRuns] = useState<SavedRun[]>([]);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [shop, setShopState] = useState<ShopState>(INITIAL_SHOP);
-  const [compare, setCompareState] = useState<CompareState>(INITIAL_COMPARE);
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [callLog, setCallLog] = useState<CallRecord[]>([]);
   const [moduleState, setModuleStateMap] = useState<Record<string, unknown>>({});
-  const profile = useSyncExternalStore(ProfileStore.subscribe, ProfileStore.get, ProfileStore.getServer);
 
   const online = realOnline && !simOffline;
 
@@ -298,11 +223,23 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
-    services.ai.checkNano().then(setNano);
-    services.ai.appCheckStatus().then(setAppCheck);
-    services.remoteConfig.fetchAndActivate().then(setRcSnap);
-    services.runs.list(user.uid).then(setRuns);
-    services.orders.list(user.uid).then(setOrders);
+    // Every one of these can reject against a real backend. Without a catch,
+    // one rejection becomes an unhandled promise rejection and takes the page
+    // down (Next.js shows its error overlay), which is what happened the first
+    // time real Firestore met a locked database.
+    services.ai.checkNano().then(setNano).catch(() => setNano("unavailable"));
+    services.ai.appCheckStatus().then(setAppCheck).catch(() => setAppCheck("failed"));
+    services.remoteConfig
+      .fetchAndActivate()
+      .then(setRcSnap)
+      .catch((e) => console.warn("[Pudavai] Remote Config unavailable; using defaults:", e));
+    services.runs
+      .list(user.uid)
+      .then((list) => {
+        setRuns(list);
+        setSyncError(services.runs.lastError?.()?.message ?? null);
+      })
+      .catch((e) => setSyncError(e instanceof Error ? e.message : String(e)));
     return () => {
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
@@ -314,20 +251,23 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
     if (!online) return;
     let cancelled = false;
     if (runs.some((r) => r.sync === "queued"))
-      services.runs.flushQueue(user.uid).then((list) => {
-        if (!cancelled) setRuns(list.sort((a, b) => b.createdAt - a.createdAt));
-      });
-    if (orders.some((o) => o.sync === "queued"))
-      services.orders.flushQueue(user.uid).then((list) => {
-        if (!cancelled) setOrders(list);
-      });
+      services.runs
+        .flushQueue(user.uid)
+        .then((list) => {
+          if (cancelled) return;
+          setRuns(list.sort((a, b) => b.createdAt - a.createdAt));
+          setSyncError(services.runs.lastError?.()?.message ?? null);
+        })
+        .catch((e) => {
+          if (!cancelled) setSyncError(e instanceof Error ? e.message : String(e));
+        });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [online]);
 
-  const syncing = online && (runs.some((r) => r.sync === "queued") || orders.some((o) => o.sync === "queued"));
+  const syncing = online && runs.some((r) => r.sync === "queued");
 
   const route = useCallback(
     (opts: { toggle: ModeToggle; taskType: TaskType; inputChars: number; consent: CloudConsent; dataClass?: DataClass }) =>
@@ -443,7 +383,10 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
       // Guarantee: only an ONLY_ON_DEVICE request may carry the profile or unredacted text.
       // Pudavai (parts) requests never get the shopping profile.
       const deviceOnly = decision.sdkMode === "only_on_device";
-      const localContext = deviceOnly && !hasParts ? toLocalContext(ProfileStore.get()) : null;
+      // No local context exists any more: the shopping profile went with the
+      // shop code. Kept as a named constant so the prompt-building contract and
+      // the "profile never leaves the device" guarantee stay explicit.
+      const localContext: string | null = null;
       let prompt: string;
       let mockInput: string;
       let redaction: RunResult["redaction"];
@@ -490,14 +433,12 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
           schemaId: req.schemaId,
           mockText: services.ai.kind === "mock" ? req.mockRespond?.(mockInput, localContext) : undefined,
         });
-        const profileFields = profileFieldsUsed(ProfileStore.get());
         const full: RunResult = {
           ...res,
           redaction,
           consent: consentUsed,
           dataClass,
           valid: req.validate ? req.validate(res.text) : undefined,
-          profileApplied: localContext || req.rerankWithProfile ? profileFields : [],
         };
         setLastRequest({ purpose: req.purpose, moduleId: req.moduleId, decision, result: full, at: Date.now() });
         setCallLog((log) =>
@@ -525,7 +466,11 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
             },
             { online },
           )
-          .then((saved) => setRuns((r) => [saved, ...r].slice(0, 50)));
+          .then((saved) => {
+            setRuns((r) => [saved, ...r].slice(0, 50));
+            setSyncError(services.runs.lastError?.()?.message ?? null);
+          })
+          .catch((e) => setSyncError(e instanceof Error ? e.message : String(e)));
         return full;
       } catch (e) {
         const err = e as { message?: string; code?: string };
@@ -541,38 +486,6 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
   const setModuleId = useCallback((id: string) => {
     setModuleIdState(getModule(id).id);
     setError(null);
-  }, []);
-
-  const setShop = useCallback((patch: Partial<ShopState>) => setShopState((s) => ({ ...s, ...patch })), []);
-  const resetShop = useCallback(() => {
-    setShopState(INITIAL_SHOP);
-    setInput("");
-    setError(null);
-  }, []);
-  const setCompare = useCallback((patch: Partial<CompareState>) => setCompareState((s) => ({ ...s, ...patch })), []);
-
-  const placeOrder = useCallback<HybridActions["placeOrder"]>(
-    async (o) => {
-      const order = await services.orders.place(
-        { ...o, uid: user.uid, payment: "pay_on_delivery_demo", createdAt: Date.now(), addressOnDevice: true },
-        { online },
-      );
-      setOrders((list) => [order, ...list]);
-      return order;
-    },
-    [services, user.uid, online],
-  );
-
-  const advanceOrder = useCallback(
-    async (id: string) => {
-      setOrders(await services.orders.advance(user.uid, id, { online }));
-    },
-    [services, user.uid, online],
-  );
-
-  const openOrder = useCallback((id: string) => {
-    setModuleIdState("shop");
-    setShopState((s) => ({ ...s, step: 4, orderId: id }));
   }, []);
 
   const openRun = useCallback((r: SavedRun) => {
@@ -623,11 +536,8 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
       liveDecision,
       lastRequest,
       runs,
-      orders,
       syncing,
-      profile,
-      shop,
-      compare,
+      syncError,
       inspectorOpen,
       backend: services.ai.kind,
       callLog,
@@ -642,12 +552,6 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
       resolveConsent,
       ask,
       clearError: () => setError(null),
-      setShop,
-      resetShop,
-      setCompare,
-      placeOrder,
-      advanceOrder,
-      openOrder,
       openRun,
       deleteRun,
       downloadModel,
@@ -667,9 +571,9 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
     }),
     [
       user, online, realOnline, simOffline, nano, downloadProgress, appCheck, rc, moduleId, input, taskType, toggle,
-      consent, consentRequest, running, error, liveDecision, lastRequest, runs, orders, syncing, profile, shop, compare,
-      inspectorOpen, callLog, moduleState, services, setModuleId, setConsent, resolveConsent, ask, setShop, resetShop, setCompare, placeOrder,
-      advanceOrder, openOrder, openRun, deleteRun, downloadModel,
+      consent, consentRequest, running, error, liveDecision, lastRequest, runs, syncing, syncError,
+      inspectorOpen, callLog, moduleState, services, setModuleId, setConsent, resolveConsent, ask,
+      openRun, deleteRun, downloadModel,
     ],
   );
 

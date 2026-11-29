@@ -5,8 +5,8 @@ import { howItWorksModule } from "./how-it-works";
 
 /**
  * Register workspace tabs here. The first one is the default.
- * The shell's shopping tabs (shop-request, spec-compare, profile) are unregistered
- * per Design V3.1 §4; their files stay on disk for a later clean-up.
+ * The shell's shopping tabs were deleted with the rest of the HybridCart shop
+ * code per Design V3.1 §4.
  */
 export const MODULES: WorkspaceModule[] = [sareeSearchModule, catalogueIndexModule, howItWorksModule];
 

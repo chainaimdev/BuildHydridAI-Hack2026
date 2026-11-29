@@ -127,8 +127,6 @@ export interface RunResult {
   mock: boolean;
   /** Fields removed from the prompt before it left the device (cloud runs only). */
   redaction?: RedactionReport;
-  /** Local profile fields used on-device (never sent to the cloud). */
-  profileApplied?: string[];
   /** Permission in force when this run started. */
   consent?: CloudConsent;
   /** Bytes that left the device for this call (0 when inferenceSource is on_device). */
@@ -209,126 +207,6 @@ export interface RedactionReport {
   fields: { tag: RedactionTag; count: number }[];
   /** Total number of values replaced. */
   total: number;
-}
-
-/* ---------------- Shopping (C2B, individual customers) ---------------- */
-
-export type ProductCategory = "apparel" | "fabric" | "electronics";
-
-export interface SellerQuote {
-  sellerId: string;
-  /** Always prefixed "Demo seller" in this build. */
-  sellerName: string;
-  /** INR per unit (per metre for fabric). */
-  unitPrice: number;
-  deliveryDays: number;
-  deliveryFee: number;
-  rating: number;
-}
-
-export interface SpecRow {
-  key: string;
-  label: string;
-  value: string;
-  /** Plain-language meaning for a non-technical shopper. */
-  plain: string;
-}
-
-export interface Product {
-  id: string;
-  name: string;
-  category: ProductCategory;
-  /** e.g. kurti, saree, shirt, headphones, smartphone, laptop. */
-  type: string;
-  brand: string;
-  colors: string[];
-  sizes?: string[];
-  material?: string;
-  /** e.g. ethnic, casual, formal, festive, office, minimal. */
-  styles: string[];
-  occasions: string[];
-  /** "piece" or "metre" (fabric sold by length for personal tailoring). */
-  unit: "piece" | "metre";
-  description: string;
-  specs?: SpecRow[];
-  pros?: string[];
-  cons?: string[];
-  quotes: SellerQuote[];
-}
-
-export interface ShoppingRequirement {
-  /** Original text, kept on device. */
-  text: string;
-  category?: ProductCategory;
-  type?: string;
-  budgetMin?: number;
-  budgetMax?: number;
-  size?: string;
-  color?: string;
-  material?: string;
-  occasion?: string;
-  style?: string;
-  /** Individual order quantity (pieces or metres). Default 1. */
-  quantity: number;
-  keywords: string[];
-}
-
-export interface MatchReason {
-  label: string;
-  ok: boolean;
-}
-
-export interface MatchedOption {
-  product: Product;
-  /** 0–100 requirement match. */
-  score: number;
-  reasons: MatchReason[];
-  /** Points added on-device from the local profile. */
-  profileBoost: number;
-  profileReasons: string[];
-  bestQuote: SellerQuote;
-}
-
-export interface PriceQuote {
-  unitPrice: number;
-  quantity: number;
-  subtotal: number;
-  deliveryFee: number;
-  total: number;
-}
-
-export interface ShoppingProfile {
-  topSize?: string;
-  bottomSize?: string;
-  footwearSize?: string;
-  brands: string[];
-  styles: string[];
-  colors: string[];
-  budgetMin?: number;
-  budgetMax?: number;
-  updatedAt: number;
-}
-
-export type OrderStatus = "placed" | "accepted" | "packed" | "shipped" | "delivered";
-
-export interface Order {
-  id: string;
-  uid: string;
-  productId: string;
-  productName: string;
-  sellerName: string;
-  unit: "piece" | "metre";
-  quantity: number;
-  size?: string;
-  color?: string;
-  price: PriceQuote;
-  payment: "pay_on_delivery_demo";
-  status: OrderStatus;
-  history: { status: OrderStatus; at: number }[];
-  createdAt: number;
-  sync: SyncState;
-  /** The delivery address is NOT part of the order document; it stays on this device. */
-  addressOnDevice: boolean;
 }
 
 export type SyncState = "synced" | "queued";

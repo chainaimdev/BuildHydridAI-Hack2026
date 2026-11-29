@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT — Pudavai Match (ground truth for future sessions)
 
-Last updated: 29 Nov 2026. Source design: *Pudavai Match — Design V3.1 (grounded in the HybridCart shell code)*,
+Last updated: 29 Nov 2026 (evening). Source design: *Pudavai Match — Design V3.1 (grounded in the HybridCart shell code)*,
 which updates *Design V3*.
 
 ## What this is
@@ -14,6 +14,9 @@ The original shell at `...\hybridcart hari-hackathon ui\hybrid-ai-shell` is unto
 - Node 24.22.3 (Firebase packages need >= 24.12.0). `npm run check`: typecheck + lint clean, 94/94 tests pass.
 - Code for Design V3.1 is in place (I0–I2). Remaining: live Firebase (I3), real data and measurements (I4),
   deploy, video and Devpost text (I5). Submission target Mon 30 Nov 22:00 IST; hard deadline Tue 1 Dec 03:30 IST.
+- Live Firebase project exists and the first real calls have been made (see "Live Firebase" below).
+  R1 in progress on branch `feat/real-firebase`: real Auth, Firestore run history and Remote Config are in,
+  `npm run check` passes (94/94). The mock backend is still present as a fallback and is removed last.
 - The two npm "install-scripts" warnings (`@firebase/util`, `protobufjs`) are left unapproved on purpose:
   `@firebase/util` only acts when `FIREBASE_WEBAPP_CONFIG` is set (App Hosting auto-init; we pass config
   ourselves), and `protobufjs` only prints a version-scheme warning.
@@ -49,11 +52,37 @@ The original shell at `...\hybridcart hari-hackathon ui\hybrid-ai-shell` is unto
 - CIEDE2000 data: hajim.rochester.edu/ece/sites/gsharma/ciede2000/dataNprograms/ciede2000testdata.txt (stored in
   `tests/fixtures/`).
 
+## Live Firebase (verified 29 Nov 2026)
+- Project `buildhybridai-2026-53599` (display "BuildHybridAI-2026"), Spark plan. Web app "saree-match-web".
+  `.firebaserc` sets it as the default project.
+- AI Logic: Gemini Developer API enabled; AI monitoring on.
+- Auth: Anonymous provider enabled (automatic clean-up OFF).
+- Firestore `(default)` created in **production mode (locked)**: until `firestore.rules` is deployed every
+  client read and write is denied. Database location not yet confirmed in the console.
+- Remote Config published with the 8 parameters, values identical to `REMOTE_CONFIG_DEFAULTS`
+  in `src/lib/firebase/remoteConfig.ts`.
+- App Check: reCAPTCHA Enterprise (Fraud Defense) key "saree-match-web-appcheck", Web type, domains
+  `buildhybridai-2026-53599.web.app` and `buildhybridai-2026-53599.firebaseapp.com` (localhost not listed),
+  checkbox challenge off, TTL 1 hour. A debug token is registered for localhost. **App Check is NOT yet enforced.**
+- Gemini Nano on the dev machine: Chrome 158.0.8127.89 with `#prompt-api-multimodal-input` enabled;
+  `LanguageModel.availability()` = `available`; device class Medium, VRAM 3967 MiB. The ~20 GB free-disk
+  requirement was the blocker and had to be cleared before the model would download.
+- First real on-device wish: Gemini Nano 4, SDK `inferenceSource` = `on_device`, data class `private_image`
+  -> `ONLY_ON_DEVICE`, 0 bytes sent, no personal words in the wish. Measured latency on that machine:
+  65,086 ms (first run) and 59,164 ms (second). Not yet optimised; measured, not estimated.
+- Cloud path: with consent, `PREFER_ON_DEVICE` fell back to cloud `gemini-3.5-flash-lite` and App Check
+  verified once the debug token was registered.
+
 ## Not done / open
-- No live Firebase call has been made (needs the user's project, `.env.local`, App Check key, debug token).
-- Gemini Nano image + `responseConstraint` behaviour unverified on a real machine (fallback: plain text mapped to lists).
+- `firestore.rules` written but NOT yet deployed, so run history still cannot be read or written.
+- Nano latency is 59-65 s on the dev machine and unexplained: crop size, schema size and session warm-up
+  still to be measured.
+- Chrome logs "No output language was specified" even though `DEVICE_CREATE_OPTIONS` in
+  `src/lib/firebase/ai.firebase.ts` sets `expectedOutputs` to text/en. Cause not yet traced to the
+  SDK's ChromeAdapter; do not 'fix' it by adding the option again.
 - Real seller clips, reference photos and labels; `eval/results.md` measured rows.
-- `.firebaserc`: create with `firebase use --add` once the project exists.
+- App Check is not enforced yet (Firebase AI Logic + Firestore, APIs tab). The localhost debug token was
+  exposed in a chat screenshot and must be deleted and replaced before anything goes public.
 - Delete the unregistered shop code (`src/lib/shop`, `components/shop`, `modules/{shop-request,spec-compare,profile}`,
   `tests/match.test.ts`) in a later clean-up. Deferred until after submission-critical work (29 Nov): it is not a
   delete-only change. It also touches `src/state/hybrid-store.tsx` (shop, orders, profile, compare state),

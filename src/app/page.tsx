@@ -10,6 +10,7 @@ import { WorkspaceShell } from "@/components/shell/WorkspaceShell";
 
 export default function LoginPage() {
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const user = useCurrentUser();
 
   // Single page: once signed in, the app renders here (works on static hosts with no routing).
@@ -52,14 +53,27 @@ export default function LoginPage() {
             className="mt-7 w-full"
             disabled={busy}
             onClick={async () => {
+              setError(null);
               setBusy(true);
-              await getServices().auth.signInAsDemoUser();
+              try {
+                await getServices().auth.signInAsDemoUser();
+                // On success this page re-renders as the workspace, so `busy` is
+                // intentionally left set; only a failure has to clear it.
+              } catch (e) {
+                setBusy(false);
+                setError(e instanceof Error ? e.message : "Sign-in failed.");
+              }
             }}
           >
             {busy ? <Loader2 className="animate-spin" /> : null}
             Continue as Demo User
             {!busy && <ArrowRight />}
           </Button>
+          {error && (
+            <p role="alert" className="mt-3 rounded-md bg-danger-soft px-3 py-2 text-[12.5px] leading-relaxed text-danger">
+              {error}
+            </p>
+          )}
           <p className="mt-3 text-center text-[12px] text-muted-foreground">
             Anonymous demo sign-in. Approval signs test-mode mandates only; no payment is taken.
           </p>

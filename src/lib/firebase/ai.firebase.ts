@@ -15,14 +15,14 @@
  * Requirements (firebase.google.com/docs/ai-logic/hybrid/web/get-started):
  *   desktop Chrome 139+, flag chrome://flags/#prompt-api-for-gemini-nano-multimodal-input enabled.
  * App Check is required for Firebase AI Logic; debug tokens are accepted by the hackathon.
- * App Check is only initialised when a reCAPTCHA Enterprise site key is set, even in debug mode.
+ * The FirebaseApp and App Check now live in ./app (getFirebaseRuntime), shared with the
+ * Auth, Firestore and Remote Config adapters, so App Check is initialised before the first
+ * request of whichever service is touched first.
  *
  * Firebase modules are imported dynamically so the mock build never loads them.
  */
-import type { FirebaseApp } from "firebase/app";
 import type { GenerativeModel, InferenceMode as InferenceModeT, ModelParams, OnDeviceParams, Part, SchemaRequest } from "firebase/ai";
-import type { AppCheck } from "firebase/app-check";
-import { appConfig } from "@/lib/config";
+import { getFirebaseRuntime } from "./app";
 import type { AppCheckStatus, NanoStatus, SchemaId, SdkInferenceMode } from "@/lib/hybrid/types";
 import { AIRouteError, ON_DEVICE_MODEL_LABEL, bytesOutFor, type AIService } from "./ai";
 import { WISH_DEVICE_SCHEMA, WISH_SCHEMA, type SchemaNode } from "@/lib/pudavai/wish-schema";
@@ -40,31 +40,6 @@ const SCHEMAS: Record<SchemaId, { device: SchemaNode; cloud: SchemaNode }> = {
   index: { device: INDEX_DEVICE_SCHEMA, cloud: INDEX_SCHEMA },
 };
 
-let appPromise: Promise<{ app: FirebaseApp; appCheck: AppCheck | null }> | null = null;
-
-function initFirebase() {
-  appPromise ??= (async () => {
-    const { initializeApp, getApps } = await import("firebase/app");
-    const app = getApps()[0] ?? initializeApp(appConfig.firebase);
-    let appCheck: AppCheck | null = null;
-    if (appConfig.appCheck.siteKey) {
-      if (appConfig.appCheck.debug) {
-        // Prints a debug token in the console; register it in Firebase console → App Check.
-        (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-      }
-      const { initializeAppCheck, ReCaptchaEnterpriseProvider } = await import("firebase/app-check");
-      appCheck = initializeAppCheck(app, {
-        provider: new ReCaptchaEnterpriseProvider(appConfig.appCheck.siteKey),
-        isTokenAutoRefreshEnabled: true,
-      });
-    } else {
-      console.warn("[Pudavai] NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY is empty: App Check is not initialised, so cloud calls will be rejected once App Check is enforced.");
-    }
-    return { app, appCheck };
-  })();
-  return appPromise;
-}
-
 /** One model per (mode, cloud model, schema): configuration is fixed per model object. */
 const models = new Map<string, Promise<GenerativeModel>>();
 
@@ -74,7 +49,7 @@ function getModel(mode: SdkInferenceMode, cloudModel: string, schemaId?: SchemaI
     models.set(
       key,
       (async () => {
-        const { app } = await initFirebase();
+        const { app } = await getFirebaseRuntime();
         const { getAI, getGenerativeModel, GoogleAIBackend } = await import("firebase/ai");
         const ai = getAI(app, { backend: new GoogleAIBackend() });
         const schema = schemaId ? SCHEMAS[schemaId] : undefined;
@@ -119,7 +94,7 @@ export function createFirebaseAI(): AIService {
       await model.initializeDeviceModel(onProgress);
     },
     async appCheckStatus(): Promise<AppCheckStatus> {
-      const { appCheck } = await initFirebase();
+      const { appCheck } = await getFirebaseRuntime();
       if (!appCheck) return "not_configured";
       try {
         const { getToken } = await import("firebase/app-check");

@@ -3,10 +3,13 @@
  * with a safe default, so behaviour changes without editing code.
  *
  * NEXT_PUBLIC_APP_NAME            Title shown in the top bar / login     (default "Pudavai Match")
- * NEXT_PUBLIC_AI_BACKEND          "mock" | "firebase"                    (default "mock")
+ * NEXT_PUBLIC_AI_BACKEND          "firebase" | "mock"                    (default "firebase")
+ *                                 "mock" is a deterministic test double with no network, used
+ *                                 only by `npm run e2e` (playwright.config.ts sets it). The
+ *                                 shipped app and the hosted build always run "firebase".
  * NEXT_PUBLIC_DEMO_CONTROLS       "true" | "false"                       (default "true")
- * NEXT_PUBLIC_MOCK_LOCAL_MS       mean on-device latency in mock mode    (default 150)
- * NEXT_PUBLIC_MOCK_CLOUD_MS       mean cloud latency in mock mode        (default 900)
+ * NEXT_PUBLIC_MOCK_LOCAL_MS       mean on-device latency, test double    (default 150)
+ * NEXT_PUBLIC_MOCK_CLOUD_MS       mean cloud latency, test double        (default 900)
  * NEXT_PUBLIC_MOCK_DOWNLOAD_MS    simulated Nano download duration       (default 6000)
  *
  * Pudavai Match (Design V3.1 §8):
@@ -59,7 +62,7 @@ export type AIBackend = "mock" | "firebase";
 
 export const appConfig = {
   appName: process.env.NEXT_PUBLIC_APP_NAME || "Pudavai Match",
-  backend: (process.env.NEXT_PUBLIC_AI_BACKEND === "firebase" ? "firebase" : "mock") as AIBackend,
+  backend: (process.env.NEXT_PUBLIC_AI_BACKEND === "mock" ? "mock" : "firebase") as AIBackend,
   demoControls: process.env.NEXT_PUBLIC_DEMO_CONTROLS !== "false",
   mock: {
     localLatencyMs: num(process.env.NEXT_PUBLIC_MOCK_LOCAL_MS, 150),

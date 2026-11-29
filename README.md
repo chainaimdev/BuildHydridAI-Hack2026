@@ -19,6 +19,9 @@ for this repo (the earlier "Pudavai zip" was not available).
 
 ## Run
 
+Needs **Node 24.12 or newer** (`@firebase/*` requires it; `npm install` fails on older Node)
+and **desktop Chrome** for the on-device model.
+
 ```powershell
 npm install
 Copy-Item .env.example .env.local    # then fill in the Firebase section (see below)

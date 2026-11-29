@@ -1,5 +1,104 @@
 {
   "version": 1,
-  "generatedAt": null,
-  "entries": []
+  "generatedAt": "2026-11-29T17:10:24.524Z",
+  "entries": [
+    {
+      "id": "cotton-7116f961-1",
+      "sellerName": "Cotton handloom (demo seller)",
+      "clipPath": "/catalogue/clips/cotton-7116f961.mp4",
+      "priceInr": 3000,
+      "startSec": 0,
+      "endSec": 7,
+      "bestSec": 3,
+      "colours": [
+        { "role": "body", "name": "pink" },
+        { "role": "border", "name": "beige" },
+        { "role": "pallu", "name": "gold" }
+      ],
+      "fabric": "silk-cotton",
+      "borderType": "zari",
+      "motifs": ["floral", "geometric"],
+      "zari": "yes",
+      "palette": [
+        { "lab": [48.31, 27.35, 8.76], "share": 0.315 },
+        { "lab": [54.9, 26.52, 7.22], "share": 0.244 },
+        { "lab": [62.04, 5.17, 9.85], "share": 0.244 },
+        { "lab": [72.39, 4.27, 6.71], "share": 0.115 },
+        { "lab": [39.21, 24.66, 10.24], "share": 0.083 }
+      ],
+      "source": "cloud"
+    },
+    {
+      "id": "kanchi-88939d11-1",
+      "sellerName": "Kanchi handloom (demo seller)",
+      "clipPath": "/catalogue/clips/kanchi-88939d11.mp4",
+      "priceInr": 1000,
+      "startSec": 0,
+      "endSec": 4,
+      "bestSec": 2,
+      "colours": [
+        { "role": "body", "name": "gold" },
+        { "role": "border", "name": "gold" }
+      ],
+      "fabric": "silk",
+      "borderType": "zari",
+      "motifs": ["floral"],
+      "zari": "yes",
+      "palette": [
+        { "lab": [61.09, 2.65, 19.38], "share": 0.839 },
+        { "lab": [49.4, 3.38, 17.41], "share": 0.135 },
+        { "lab": [75.38, 4.39, -5.51], "share": 0.026 }
+      ],
+      "source": "cloud"
+    },
+    {
+      "id": "kanchi-88939d11-2",
+      "sellerName": "Kanchi handloom (demo seller)",
+      "clipPath": "/catalogue/clips/kanchi-88939d11.mp4",
+      "priceInr": 1000,
+      "startSec": 4,
+      "endSec": 9,
+      "bestSec": 7,
+      "colours": [
+        { "role": "body", "name": "peach" },
+        { "role": "border", "name": "gold" },
+        { "role": "pallu", "name": "gold" }
+      ],
+      "fabric": "silk",
+      "borderType": "zari",
+      "motifs": ["floral", "geometric"],
+      "zari": "yes",
+      "palette": [
+        { "lab": [58.99, 2.47, 19.39], "share": 0.906 },
+        { "lab": [46.78, 2.28, 24.65], "share": 0.074 },
+        { "lab": [69.04, 6.43, 17.19], "share": 0.021 }
+      ],
+      "source": "cloud"
+    },
+    {
+      "id": "silk-weaver-4a5e8743-1",
+      "sellerName": "Silk weaver (demo seller)",
+      "clipPath": "/catalogue/clips/silk-weaver-4a5e8743.mp4",
+      "priceInr": 1200,
+      "startSec": 0,
+      "endSec": 10,
+      "bestSec": 8,
+      "colours": [
+        { "role": "body", "name": "blue" },
+        { "role": "border", "name": "navy" },
+        { "role": "pallu", "name": "navy" }
+      ],
+      "fabric": "silk",
+      "borderType": "zari",
+      "motifs": ["peacock", "stripes"],
+      "zari": "yes",
+      "palette": [
+        { "lab": [51.48, 2.17, -47.88], "share": 0.328 },
+        { "lab": [25.68, 2.69, -9.01], "share": 0.315 },
+        { "lab": [18.75, 6.41, -18.27], "share": 0.264 },
+        { "lab": [39.17, 0.96, -3.86], "share": 0.086 }
+      ],
+      "source": "cloud"
+    }
+  ]
 }

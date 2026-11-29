@@ -16,7 +16,6 @@ import {
   Loader2,
   Lock,
   EyeOff,
-  UserRound,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useHybrid, demoControlsEnabled } from "@/state/hybrid-store";
@@ -103,20 +102,6 @@ export function InspectorDrawer() {
                 )
               ) : (
                 <span className="text-muted-foreground">Not needed — stayed on device</span>
-              )}
-            </dd>
-            <dt className="text-muted-foreground">Profile (local)</dt>
-            <dd>
-              {r?.profileApplied?.length ? (
-                <span className="flex flex-wrap gap-1">
-                  {r.profileApplied.map((f) => (
-                    <Badge key={f} tone="primary">
-                      <UserRound className="size-3" /> {f}
-                    </Badge>
-                  ))}
-                </span>
-              ) : (
-                <span className="text-muted-foreground">None applied</span>
               )}
             </dd>
             <dt className="text-muted-foreground">Bytes sent</dt>

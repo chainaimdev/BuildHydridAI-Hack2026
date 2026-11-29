@@ -1,17 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CloudUpload, Loader2, Package, History, Trash2 } from "lucide-react";
+import { CloudUpload, Loader2, History, Trash2 } from "lucide-react";
 import { useHybrid } from "@/state/hybrid-store";
 import { Badge, Dot } from "@/components/ui/primitives";
-import { SyncBadge } from "@/components/shop/OrderTimeline";
-import { ORDER_STATUS_LABEL } from "@/lib/shop/orders";
-import { inr } from "@/lib/shop/catalog";
-import { formatTime, cn } from "@/lib/utils";
+import { formatTime } from "@/lib/utils";
 
 export function HistorySidebar() {
   const h = useHybrid();
-  const queued = h.orders.filter((o) => o.sync === "queued").length + h.runs.filter((r) => r.sync === "queued").length;
+  const queued = h.runs.filter((r) => r.sync === "queued").length;
 
   return (
     <aside className="flex w-72 shrink-0 flex-col border-r border-border bg-surface">
@@ -23,37 +20,12 @@ export function HistorySidebar() {
       )}
 
       <div className="flex-1 overflow-y-auto">
-        {/* Pudavai has no orders; the shell's section only shows if old orders exist in this browser. */}
-        {h.orders.length > 0 && <SectionHead icon={<Package className="size-4" />} title="My Orders" count={h.orders.length} />}
-        {h.orders.length === 0 ? null : (
-          <ul className="divide-y divide-border border-b border-border">
-            {h.orders.map((o) => (
-              <li key={o.id}>
-                <button
-                  type="button"
-                  onClick={() => h.openOrder(o.id)}
-                  className={cn(
-                    "w-full px-4 py-3 text-left transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none",
-                    h.shop.orderId === o.id && h.moduleId === "shop" && h.shop.step === 4 && "bg-muted",
-                  )}
-                >
-                  <span className="block truncate text-[13.5px] font-medium">{o.productName}</span>
-                  <div className="mt-1 flex items-center gap-2 text-[12px] text-muted-foreground">
-                    <span className="font-mono text-foreground">{inr(o.price.total)}</span>
-                    <span aria-hidden>·</span>
-                    <span>{ORDER_STATUS_LABEL[o.status]}</span>
-                  </div>
-                  <div className="mt-2 flex items-center gap-2">
-                    <SyncBadge order={o} />
-                    <span className="text-[11.5px] text-muted-foreground">{formatTime(o.createdAt)}</span>
-                  </div>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
         <SectionHead icon={<History className="size-4" />} title="Recent requests" count={h.runs.length} note="redacted" />
+        {h.syncError && (
+          <p role="alert" className="mx-4 mb-3 rounded-md bg-danger-soft px-3 py-2 text-[12px] leading-relaxed text-danger">
+            <span className="font-medium">History is not syncing.</span> {h.syncError}
+          </p>
+        )}
         {h.runs.length === 0 ? (
           <p className="px-4 pb-4 text-[13px] leading-relaxed text-muted-foreground">AI requests appear here, with personal details removed.</p>
         ) : (

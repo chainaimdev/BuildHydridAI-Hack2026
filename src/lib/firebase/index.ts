@@ -1,33 +1,50 @@
 /**
  * Service locator. UI components import from here only, never from the
- * individual implementations, so the backend can be swapped by config.
+ * individual implementations, so the backend is chosen in one place.
+ *
+ * NEXT_PUBLIC_AI_BACKEND=firebase selects the real adapters for AI, Auth,
+ * run history and Remote Config. The order of the first SDK call does not
+ * matter: every real adapter awaits getFirebaseRuntime() (./app), which
+ * initialises the FirebaseApp and App Check before any request goes out.
  */
 import { appConfig } from "@/lib/config";
 import { createMockAI, type AIService } from "./ai";
 import { createFirebaseAI } from "./ai.firebase";
 import { mockAuth, type AuthService } from "./auth";
-import { mockOrderStore, mockRunStore, type OrderStore, type RunStore } from "./firestore";
+import { firebaseAuth } from "./auth.firebase";
+import { mockRunStore, type RunStore } from "./firestore";
+import { firebaseRunStore } from "./firestore.firebase";
 import { mockRemoteConfig, type RemoteConfigService } from "./remoteConfig";
+import { firebaseRemoteConfig } from "./remoteConfig.firebase";
 
 export interface Services {
   ai: AIService;
   auth: AuthService;
   runs: RunStore;
-  orders: OrderStore;
   remoteConfig: RemoteConfigService;
 }
 
 let services: Services | null = null;
 
-export function getServices(): Services {
-  services ??= {
-    ai: appConfig.backend === "firebase" ? createFirebaseAI() : createMockAI(),
-    // Placeholders until real adapters land (see each file's header for the swap).
+function buildServices(): Services {
+  if (appConfig.backend === "firebase") {
+    return {
+      ai: createFirebaseAI(),
+      auth: firebaseAuth,
+      runs: firebaseRunStore,
+      remoteConfig: firebaseRemoteConfig,
+    };
+  }
+  return {
+    ai: createMockAI(),
     auth: mockAuth,
     runs: mockRunStore,
-    orders: mockOrderStore,
     remoteConfig: mockRemoteConfig,
   };
+}
+
+export function getServices(): Services {
+  services ??= buildServices();
   return services;
 }
 

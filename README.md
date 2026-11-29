@@ -12,8 +12,8 @@ Tabs: **Find a saree · Add a catalogue · How it works.** Desktop Chrome only (
 
 Built on the team's **HybridCart AI shell** (`hybrid-ai-shell` v1.1 + the v1.2 setup fixes): the router, consent
 dialog, App Check setup, Firebase AI Logic adapter, Inspector, top bar and static export are reused. The shell's
-shopping tabs (`shop-request`, `spec-compare`, `profile`, `src/lib/shop`, `components/shop`) are unregistered and
-left on disk for a later clean-up. Everything under `src/lib/pudavai`, `src/lib/vision`, `src/lib/mandate`, the three
+shopping tabs (`shop-request`, `spec-compare`, `profile`, `src/lib/shop`, `components/shop`) have been deleted.
+Everything under `src/lib/pudavai`, `src/lib/vision`, `src/lib/mandate`, the three
 new modules and their components is new. The colour maths, frames, matcher and mandate code were written fresh
 for this repo (the earlier "Pudavai zip" was not available).
 
@@ -21,9 +21,14 @@ for this repo (the earlier "Pudavai zip" was not available).
 
 ```powershell
 npm install
-Copy-Item .env.example .env.local    # mock backend by default; no keys needed
+Copy-Item .env.example .env.local    # then fill in the Firebase section (see below)
 npm run dev                          # http://localhost:3000
 ```
+
+The app runs on real Firebase AI Logic by default. Without the Firebase web config in `.env.local`
+the sign-in screen names the environment variables that are missing and refuses to continue — there is
+no mock fallback in the shipped app. The one exception is `npm run e2e`, which forces a deterministic
+test double so the network test needs no Firebase project and no Gemini Nano.
 
 | Script | What it does |
 |---|---|
@@ -36,12 +41,13 @@ npm run dev                          # http://localhost:3000
 
 First time only for `npm run e2e`: `npx playwright install chromium`.
 
-## Switch to the real SDK (manual, in the Firebase console)
+## Firebase setup (required, manual, in the Firebase console)
 
 1. Create a Firebase project and a web app; enable **Firebase AI Logic** (Gemini Developer API).
 2. Enable **App Check** with a **reCAPTCHA Enterprise** site key. The key is required even with the debug token:
    without it App Check is not initialised at all.
-3. Fill `.env.local` with the web config and the site key, set `NEXT_PUBLIC_AI_BACKEND=firebase`, and restart `npm run dev`.
+3. Fill `.env.local` with the web config and the site key, then restart `npm run dev`
+   (`NEXT_PUBLIC_AI_BACKEND` is already `firebase`; set it to `mock` only for `npm run e2e`).
 4. With `NEXT_PUBLIC_APPCHECK_DEBUG=true`, copy the debug token from the browser console into
    Firebase console → App Check → Manage debug tokens (localhost only).
 5. Desktop **Chrome 139+**: enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart Chrome.
@@ -96,7 +102,7 @@ that browser uses it at once. To publish for everyone: **Download index.json** �
 | Flag | Where | Default |
 |---|---|---|
 | `NEXT_PUBLIC_APP_NAME` | `.env` | Pudavai Match |
-| `NEXT_PUBLIC_AI_BACKEND` | `.env` | `mock` (labelled "Mock" on screen); `firebase` for the demo |
+| `NEXT_PUBLIC_AI_BACKEND` | `.env` | `firebase`; `mock` is the e2e test double only |
 | `NEXT_PUBLIC_MAX_FRAMES_TO_NANO` | `.env` | 1 |
 | `NEXT_PUBLIC_CROP_MAX_PX` | `.env` | 768 |
 | `NEXT_PUBLIC_FRAME_STEP_SEC` | `.env` | 1 |
@@ -110,10 +116,10 @@ that browser uses it at once. To publish for everyone: **Download index.json** �
 | Piece | Status |
 |---|---|
 | Router rules, gate, schemas, validator, matcher, colour, frames/crop, mandates, three tabs | Real, tested |
-| AI adapter (`ai.firebase.ts`) with parts and schemas | Real SDK code, typechecked against `firebase@13.4.0` and its ChromeAdapter source; **not yet run against a live project** |
-| AI mock (`ai.ts`) | Fixed wish / index for local runs and tests; every result shows "Mock output" |
+| AI adapter (`ai.firebase.ts`) with parts and schemas | Real, and run against the live project: on-device wish (Gemini Nano 4, `inferenceSource = on_device`, 0 B sent) and cloud indexing (`gemini-3.5-flash-lite`, `in_cloud`, App Check verified) |
+| Test double (`ai.ts`) | Fixed wish / index, used only by `npm run e2e`; unreachable unless `NEXT_PUBLIC_AI_BACKEND=mock` is set explicitly, and every result is labelled "Mock output" |
 | Mandates | Test mode: throwaway ECDSA P-256 keys generated in the browser; nothing is sent or charged |
-| Auth, Firestore run store, Remote Config | Shell mocks, swap documented in each file |
+| Auth, Firestore run store, Remote Config | Real. Anonymous Auth; run history in Firestore at `users/{uid}/runs` with an offline cache and owner-scoped `firestore.rules` (deployed); Remote Config with the compiled-in defaults as fallback |
 | Evaluation numbers (accuracy, top-1/3, latency) | See `eval/results.md` — not yet measured |
 
 ## License

@@ -9,6 +9,9 @@ import { defineConfig, devices } from "@playwright/test";
  * under test — crop, wish, match, mandate — is the same code either way; with the
  * mock no AI request is made, and the test still proves the page itself never
  * sends the photo. Port 3100 so it does not clash with `npm run dev`.
+ *
+ * This file is the ONLY place that selects the mock backend. The app itself
+ * defaults to firebase (src/lib/config.ts).
  */
 const PORT = 3100;
 

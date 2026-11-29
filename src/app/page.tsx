@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Cpu, Cloud, WifiOff, Loader2, Lock } from "lucide-react";
 import { getServices } from "@/lib/firebase";
+import { missingFirebaseConfig } from "@/lib/firebase/app";
 import { appConfig } from "@/lib/config";
 import { useCurrentUser } from "@/lib/hooks";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,12 @@ import { WorkspaceShell } from "@/components/shell/WorkspaceShell";
 
 export default function LoginPage() {
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const user = useCurrentUser();
+
+  // A build with no Firebase config cannot do anything real. Say so here, rather
+  // than letting the first call fail somewhere the person will not see it.
+  const missingConfig = appConfig.backend === "firebase" ? missingFirebaseConfig() : [];
 
   // Single page: once signed in, the app renders here (works on static hosts with no routing).
   if (user) return <WorkspaceShell user={user} />;
@@ -50,18 +56,37 @@ export default function LoginPage() {
           <Button
             size="lg"
             className="mt-7 w-full"
-            disabled={busy}
+            disabled={busy || missingConfig.length > 0}
             onClick={async () => {
+              setError(null);
               setBusy(true);
-              await getServices().auth.signInAsDemoUser();
+              try {
+                await getServices().auth.signInAsDemoUser();
+                // On success this page re-renders as the workspace, so `busy` is
+                // intentionally left set; only a failure has to clear it.
+              } catch (e) {
+                setBusy(false);
+                setError(e instanceof Error ? e.message : "Sign-in failed.");
+              }
             }}
           >
             {busy ? <Loader2 className="animate-spin" /> : null}
-            Continue as Demo User
+            Continue anonymously
             {!busy && <ArrowRight />}
           </Button>
+          {missingConfig.length > 0 && (
+            <p role="alert" className="mt-3 rounded-md bg-danger-soft px-3 py-2 text-[12.5px] leading-relaxed text-danger">
+              <span className="font-medium">Firebase is not configured.</span> Set {missingConfig.join(", ")} in{" "}
+              <span className="font-mono">.env.local</span> and restart the dev server. The README has the full setup.
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="mt-3 rounded-md bg-danger-soft px-3 py-2 text-[12.5px] leading-relaxed text-danger">
+              {error}
+            </p>
+          )}
           <p className="mt-3 text-center text-[12px] text-muted-foreground">
-            Anonymous demo sign-in. Approval signs test-mode mandates only; no payment is taken.
+            Anonymous sign-in. Approval signs test-mode mandates only; no payment is taken.
           </p>
         </div>
       </div>

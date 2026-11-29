@@ -1,12 +1,22 @@
 # PROJECT_CONTEXT — Pudavai Match (ground truth for future sessions)
 
-Last updated: 28 Nov 2026. Source design: *Pudavai Match — Design V3.1 (grounded in the HybridCart shell code)*,
+Last updated: 29 Nov 2026. Source design: *Pudavai Match — Design V3.1 (grounded in the HybridCart shell code)*,
 which updates *Design V3*.
 
 ## What this is
-A copy of `hybrid-ai-shell` (v1.1 + v1.2 setup fixes) at `C:\SATHYA\CHAINAIM3003\mcp-servers\pudavai-match`.
+A copy of `hybrid-ai-shell` (v1.1 + v1.2 setup fixes), now at
+`C:\SATHYA\CHAINAIM3003\mcp-servers\CHAINAIMDEV\BuildHydridAI-Hack2026`
+(earlier at `...\mcp-servers\pudavai-match`).
+Git repo: `https://github.com/chainaimdev/BuildHydridAI-Hack2026` (branch `main`).
 The original shell at `...\hybridcart hari-hackathon ui\hybrid-ai-shell` is untouched.
-Not a git repository yet.
+
+## Status (29 Nov 2026, 11:30 IST)
+- Node 24.22.3 (Firebase packages need >= 24.12.0). `npm run check`: typecheck + lint clean, 94/94 tests pass.
+- Code for Design V3.1 is in place (I0–I2). Remaining: live Firebase (I3), real data and measurements (I4),
+  deploy, video and Devpost text (I5). Submission target Mon 30 Nov 22:00 IST; hard deadline Tue 1 Dec 03:30 IST.
+- The two npm "install-scripts" warnings (`@firebase/util`, `protobufjs`) are left unapproved on purpose:
+  `@firebase/util` only acts when `FIREBASE_WEBAPP_CONFIG` is set (App Hosting auto-init; we pass config
+  ourselves), and `protobufjs` only prints a version-scheme warning.
 
 ## Decisions made with the user (28 Nov 2026)
 - Build in a copy (`pudavai-match`, no spaces in the path), not in place.
@@ -45,4 +55,8 @@ Not a git repository yet.
 - Real seller clips, reference photos and labels; `eval/results.md` measured rows.
 - `.firebaserc`: create with `firebase use --add` once the project exists.
 - Delete the unregistered shop code (`src/lib/shop`, `components/shop`, `modules/{shop-request,spec-compare,profile}`,
-  `tests/match.test.ts`) in a later clean-up; the store still carries shop state for them.
+  `tests/match.test.ts`) in a later clean-up. Deferred until after submission-critical work (29 Nov): it is not a
+  delete-only change. It also touches `src/state/hybrid-store.tsx` (shop, orders, profile, compare state),
+  `src/lib/firebase/firestore.ts` (order store), `src/components/shell/HistorySidebar.tsx` (orders list) and
+  `src/lib/hybrid/types.ts`. The 4 redaction tests in `tests/match.test.ts` must move to their own file first,
+  because `private-redact.ts` is still used by the store on cloud paths.

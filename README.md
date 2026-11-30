@@ -7,13 +7,44 @@ Chrome, turns the photo and the words into a short *wish* built only from fixed 
 indexes sellers' public videos into a catalogue with timestamps. Plain code matches the two and opens each
 seller's clip at the second the saree is clearest. Her photo never leaves her laptop.
 
-Built for **#BuildHybridAI 2026**. Live demo: **https://buildhybridai-2026-53599.web.app**
-(desktop Chrome 139+ with the Prompt API flag). Without the on-device model the search still finishes using
-manual chips, and no photo leaves the device either way.
+Built for **#BuildHybridAI 2026**, on the Web (Chrome on desktop).
 
-Tabs: **Web experience · Admin · Buyer · How it works.** The app opens on Web experience, which puts the buyer
-chat, the seller console and a live trace of both calls side by side. Every action there goes through the same
-`ask()`, router and gate as the Buyer and Admin tabs.
+| | |
+|---|---|
+| **Live demo** | https://buildhybridai-2026-53599.web.app |
+| **Demo video** (3 min) | `<YOUTUBE LINK>` |
+| **Testing** | No accounts, no credentials, no payment. [Test it](#test-it) below. |
+| **Language** | English throughout — the interface, the on-device model and the cloud model |
+| **License** | Apache-2.0 — see [LICENSE](LICENSE) |
+
+The app is free to use and open to anyone with the link for the whole judging period. There is nothing to
+install and nothing to sign up for.
+
+## The idea
+
+Every hybrid-inference demo puts the cheap, low-stakes work on the device and the heavy work in the cloud.
+Wishwoven splits on *who owns the data* instead, and that inverts the usual arrangement: the small private
+input — one woman's photograph of her own saree — is the thing pinned to the device, and the large public
+input — a shop's promotional video — is the thing sent to the cloud. The expensive call goes up; the personal
+one never can. Hybrid inference is not an optimisation here, it is the only architecture in which this
+product can honestly exist.
+
+## Who it is for
+
+Indian handloom is sold through video. A weaver or a small shop in Kanchipuram, Chettinad or Chennai shoots a
+30-second clip of a saree on a phone, posts it to WhatsApp or Instagram, and that clip *is* the catalogue —
+unlabelled, unsearchable, often from a seller who cannot type a product description in English. On the other
+side is a shopper who knows exactly what she wants and cannot describe it: she wants the saree her mother
+wore, and what she has is a photograph of it.
+
+Neither side can meet through a search box. Text search needs the seller to write labels they can't write,
+and needs the shopper to name a weave, a border type and a zari grade she may not know the words for. Image
+search would meet both — and would require her to upload a family photograph to a stranger's server.
+
+Wishwoven matches the video to the photograph without either of those. The seller uploads a clip and writes
+nothing. The shopper points at her own photo and says a few words. The photo stays on her laptop. For the
+seller this makes an unlabelled video catalogue searchable for the first time; for the shopper it makes a
+private memory usable without surrendering it.
 
 ## What makes it different
 
@@ -27,13 +58,75 @@ chat, the seller console and a live trace of both calls side by side. Every acti
   values, 5 occasions. There is no free-text field anywhere in the schema, so a name, a place or a date has
   nowhere to sit.
 - **The "on device" badge is the SDK's own word.** It comes from `response.inferenceSource`, never from the
-  mode that was asked for. If the SDK ever fell back, the screen would say so.
+  mode that was asked for. The call log shows "Mode asked" and "Source used" in adjacent columns, so a silent
+  fallback would appear there as a mismatch.
 - **Colour matching is maths, not a model.** CIEDE2000 in `src/lib/vision/colour.ts`, following Sharma, Wu and
   Dalal (2005), tested against their 34 published pairs to within 5e-5.
 - **The awkward number is published too.** On-device latency is a median of 46.4 seconds over five runs on the
   dev machine. That is a usability problem and it is written down rather than tuned away.
 
-## Architecture Diagram
+## Test it
+
+**Nothing to install, no credentials.** Open the demo and click "Continue anonymously".
+
+### Sixty seconds
+
+1. You land on **Web experience**: the shopper side and the seller side running next to each other, with a
+   live trace of both AI calls in between. Start from one of the sample prompts, or click **use a sample
+   photo** if you have no saree picture to hand.
+2. For the full shopper flow, open the **Buyer** tab: Photo → Memory → Wish → Matches → Approve. Add a photo,
+   drag a frame over the saree, type a line about what you remember, find matches.
+3. Each result carries per-field scores you can expand ("Why this score, and the clip at *N*s") and a clip
+   that opens at the second that saree looks clearest. An unrelated photo correctly returns **No good match** —
+   the matcher refuses to guess below 45 percent.
+4. Choose one and click **Approve and sign (test mode)**. Mandates are signed in your browser with throwaway
+   keys; the payment mandate is shown, never sent. No money moves.
+
+### Where to check the hybrid claim
+
+- **Live call log**, on the **How it works** tab — "Mode asked" beside "Source used", taken from the SDK's
+  `inferenceSource`, with latency and bytes sent on every row.
+- **What leaves this device**, on the Buyer tab — bytes sent, and how many calls went to the cloud.
+- **Inspector**, in the top bar — engine, data class, permission, redaction, bytes sent and latency for the
+  last request, plus the routing decision that produced them.
+- Or open DevTools → Network before a buyer search: zero uploads, no image request, no POST.
+
+### The on-device half — two minutes, worth doing
+
+The Prompt API is behind a Chrome flag, so this cannot be enabled from our side:
+
+1. Desktop Chrome 139 or newer (`chrome://settings/help`).
+2. Set `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` to **Enabled**.
+3. Restart Chrome, then click **Download model** in the Buyer tab's "Private mode · Gemini Nano" row. The
+   download must start from a click, and Chrome wants roughly 20 GB free before it will fetch the model.
+
+**Please expect it to be slow:** median 46,435 ms over five measured runs, range 42.3 s to 69.2 s. It is not a
+hang. The cause is not yet found and the number is published rather than tuned away — method in
+`eval/results.md` §3.
+
+**Without the flag the app still works end to end.** The badge reads "Not available", the wish is assembled
+from manual chips with no AI call, and no photo leaves the device on either path. The cloud half (Admin tab)
+is unaffected. The on-device run is shown end to end in the demo video.
+
+### The cloud half
+
+The **Admin** tab indexes a public MP4 with cloud Gemini through Firebase AI Logic, App Check verified. Four
+sarees from three clips are already published — our own footage standing in for real sellers, labelled
+"(demo seller)" — so the Buyer tab works without indexing anything first.
+
+## The product
+
+Four tabs, one shell. **Web experience** is the landing tab and runs both sides at once; **Admin** is the
+seller's console; **Buyer** is the five-step shopper flow; **How it works** is the trace, the privacy rules
+with the test behind each, and the flags in force. Every action in every tab goes through the same `ask()`,
+router and gate, so nothing in the demo is a special path.
+
+Thirteen palettes, remembered per visitor before first paint. Voice input is on-device only, with no cloud
+fallback, and nothing touches the speech API until the mic is clicked. The Inspector is open to the visitor
+at all times rather than hidden behind a developer mode: the product's argument is that you can check it, so
+the means of checking is part of the product.
+
+## Architecture
 
 The app has two sides that meet in the middle. The seller side sends a public video to the cloud to be
 indexed; the buyer side reads a private photo on her own device, and neither side can borrow the other's
@@ -86,6 +179,10 @@ flowchart LR
 
 ## The two AI calls
 
+Firebase AI Logic is imported and called at runtime on both paths — `getGenerativeModel` with
+`InferenceMode.ONLY_ON_DEVICE` for call A and `ONLY_IN_CLOUD` for call B, through the adapter in
+`src/lib/firebase/ai.firebase.ts`.
+
 | | Call A — compile the wish | Call B — index a seller video |
 |---|---|---|
 | Built in | `src/lib/pudavai/compile-wish.ts` | `src/lib/pudavai/build-index.ts` |
@@ -121,7 +218,7 @@ taste: tighter and the zari borders at the edges of a saree laid flat are croppe
 cannot be matched at all; looser and the cloth underneath becomes a colour of its own. Full working in
 `eval/results.md`.
 
-## Run it
+## Run it yourself
 
 Needs **Node 24.12 or newer** and desktop Chrome for the on-device model.
 
@@ -138,15 +235,24 @@ npm run dev                          # http://localhost:3000
 | `npm run e2e` | Playwright: proves no image bytes leave during a search |
 | `npm run export` | Static build into `out/` for Firebase Hosting |
 
-The app uses real Firebase AI Logic by default. Without the web config in `.env.local` the sign-in screen
-names the missing variables and stops; there is no mock fallback in the shipped app. The one exception is
-`npm run e2e`, which forces a deterministic test double so the network test needs no Firebase project and no
-Gemini Nano.
+`npm run check` and `npm run e2e` need no Firebase project and no Gemini Nano — `npm run e2e` forces a
+deterministic test double, so the network test is reproducible on any machine. That is the quickest way to
+verify the privacy claim from source.
+
+The app itself uses real Firebase AI Logic by default; there is no mock fallback in the shipped build.
+Without the web config in `.env.local` the sign-in screen names the missing variables and stops.
 
 Firebase setup is manual and done once: a project with a web app, Firebase AI Logic on the Gemini Developer
-API, App Check with a reCAPTCHA Enterprise site key, Anonymous Auth, and
-`chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` enabled in Chrome 139+. The model download has
-to start from a click.
+API, App Check with a reCAPTCHA Enterprise site key, Anonymous Auth, and the Chrome flag above. Our App Check
+site key is registered for the two Firebase Hosting domains and not for localhost, so a local run against
+*our* project needs an App Check debug token registered from your own console — use the hosted demo for
+evaluation and these scripts for the code.
+
+### No secrets in this repository
+
+Every environment file is git-ignored (`.env*` with `!.env.example`). `.env.example` ships variable names and
+comments with empty values. The Firebase web config values are public client identifiers rather than secrets,
+and no API key, service account, token or personal data is committed anywhere in this repo.
 
 ## What is real, and what is measured
 
@@ -163,16 +269,24 @@ to start from a click.
 
 Everything above is in `eval/results.md`, with the method next to each number.
 
-## Reused code
+## Built during the submission period, and what came before
 
-Built on the team's **HybridCart AI shell** (`hybrid-ai-shell` v1.1 plus the v1.2 setup fixes). Reused from it:
-the router, the consent dialog, the App Check setup, the Firebase AI Logic adapter, the Inspector, the top bar
-and the static export. Its shopping tabs were deleted. Everything under `src/lib/pudavai`, `src/lib/vision`
-and `src/lib/mandate`, and the four tabs and their components, is new for this entry. The colour maths,
-frame handling, matcher and mandate code were written fresh here.
+Wishwoven was conceived and built between **26 and 30 November 2026**, inside the submission period. Written
+from scratch for this entry: everything under `src/lib/pudavai` (wish and index schemas, the controlled
+vocabulary, the matcher, the gate, the catalogue store), `src/lib/vision` (CIEDE2000 colour maths, frame
+sampling, cropping), `src/lib/mandate` (ECDSA signing over canonical JSON), `src/lib/stage`, all four tabs
+and their components, the Firestore and Remote Config integration, and the whole evaluation suite in
+`tests/` and `eval/`.
 
-Claude (Anthropic) was used to write, test and document the code, under review, and every change was run
-before it was released.
+**Pre-existing work used, as disclosed:** the team's **HybridCart AI shell** (`hybrid-ai-shell` v1.1 plus the
+v1.2 setup fixes), itself built for this hackathon by the same team. Reused from it: the inference router, the
+consent dialog, the App Check setup, the Firebase AI Logic adapter, the Inspector, the top bar and the static
+export configuration. Its shopping tabs were deleted. The router was then extended with the data-class
+pinning this entry depends on, and the colour maths, frame handling, matcher and mandate code were written
+fresh here.
+
+**AI assistance:** Claude (Anthropic) was used to write, test and document the code, under review, and every
+change was run before it was released.
 
 ## Built with
 

@@ -11,7 +11,7 @@ export function ModelStatus() {
   const label = { ready: "Ready", downloading: "Downloading", downloadable: "Not downloaded", unavailable: "Not available" }[h.nano];
   return (
     <div
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3"
+      className="flex flex-wrap items-center gap-3 rounded-card border border-border bg-surface px-4 py-3"
       data-testid="model-status"
       data-nano={h.nano}
     >

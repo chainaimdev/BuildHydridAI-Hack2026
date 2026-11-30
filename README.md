@@ -1,4 +1,4 @@
-# Pudavai Match — #BuildHybridAI 2026
+# Heirloom Finder — #BuildHybridAI 2026
 
 **Live demo: https://buildhybridai-2026-53599.web.app** — desktop Chrome 139+ with the Prompt API flag
 (see Firebase setup below). Without the on-device model the search still completes using manual chips,
@@ -114,7 +114,7 @@ that browser uses it at once. To publish for everyone: **Download index.json** �
 
 | Flag | Where | Default |
 |---|---|---|
-| `NEXT_PUBLIC_APP_NAME` | `.env` | Pudavai Match |
+| `NEXT_PUBLIC_APP_NAME` | `.env` | Heirloom Finder |
 | `NEXT_PUBLIC_AI_BACKEND` | `.env` | `firebase`; `mock` is the e2e test double only |
 | `NEXT_PUBLIC_MAX_FRAMES_TO_NANO` | `.env` | 1 |
 | `NEXT_PUBLIC_CROP_MAX_PX` | `.env` | 768 |

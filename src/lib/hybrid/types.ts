@@ -40,11 +40,11 @@ export interface RemoteConfigValues {
    * pinned to ONLY_ON_DEVICE, because PREFER_ON_DEVICE would silently fall back.
    */
   cloud_requires_consent: boolean;
-  /** Pudavai: colour score fall-off (CIEDE2000 units). score = exp(-ΔE00 / tau). */
+  /** Heirloom: colour score fall-off (CIEDE2000 units). score = exp(-ΔE00 / tau). */
   pudavai_colour_tau: number;
-  /** Pudavai: number of matches shown. */
+  /** Heirloom: number of matches shown. */
   pudavai_top_k: number;
-  /** Pudavai: allow her WORDS (never the photo) to go to the cloud when there is no local model. */
+  /** Heirloom: allow her WORDS (never the photo) to go to the cloud when there is no local model. */
   pudavai_allow_cloud_words: boolean;
 }
 
@@ -137,7 +137,7 @@ export interface RunResult {
   dataClass?: DataClass;
 }
 
-/* ---------------- Pudavai Match records ---------------- */
+/* ---------------- Heirloom Finder records ---------------- */
 
 export type { ColourName, ColourRole, Fabric, BorderType, Motif, Zari, Occasion, Provenance, EntrySource } from "@/lib/pudavai/vocabulary";
 

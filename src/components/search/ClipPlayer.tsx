@@ -29,7 +29,7 @@ export function ClipPlayer({ clipPath, bestSec, startSec, endSec }: { clipPath: 
   }, [clipPath]);
 
   if (missing) return <p className="text-[12.5px] text-danger">This clip is not available in this browser.</p>;
-  if (!src) return <div className="aspect-video w-full animate-pulse rounded-md bg-muted" />;
+  if (!src) return <div className="aspect-video w-full animate-pulse rounded-[9px] bg-muted" />;
   return (
     <div className="space-y-1">
       <video
@@ -39,7 +39,7 @@ export function ClipPlayer({ clipPath, bestSec, startSec, endSec }: { clipPath: 
         muted
         playsInline
         preload="metadata"
-        className="aspect-video w-full rounded-md bg-black object-contain"
+        className="aspect-video w-full rounded-[9px] bg-black object-contain"
         onLoadedMetadata={(e) => {
           e.currentTarget.currentTime = bestSec;
         }}

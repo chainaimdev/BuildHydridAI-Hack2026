@@ -8,8 +8,8 @@
  * to ONLY_IN_CLOUD (the device model cannot read video). Offline, the router blocks
  * it with cloud_offline and the existing index keeps working.
  */
-import { useCallback, useEffect, useState } from "react";
-import { CloudUpload, Loader2, Save, Store } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { CloudUpload, Loader2, Plus, Save, Store, X } from "lucide-react";
 import type { WorkspaceModule } from "./types";
 import type { CatalogueEntry, RunResult } from "@/lib/hybrid/types";
 import { useHybrid, useModuleState } from "@/state/hybrid-store";
@@ -27,6 +27,9 @@ import { Stamp } from "@/components/common/Stamp";
 import { VideoDrop, type DroppedVideo } from "@/components/catalogue/VideoDrop";
 import { IndexPreview } from "@/components/catalogue/IndexPreview";
 import { PublishBar } from "@/components/catalogue/PublishBar";
+import { SellerKpis } from "@/components/catalogue/SellerKpis";
+import { CatalogueTable } from "@/components/catalogue/CatalogueTable";
+import { appConfig } from "@/lib/config";
 
 export const CATALOGUE_MODULE_ID = "catalogue-index";
 const PURPOSE = "Index seller video (cloud)";
@@ -64,6 +67,9 @@ function CatalogueIndexPanel() {
     problems: [],
     loadedAt: 0,
   });
+  // Whether the indexing flow is showing. Its own key, so saving (which resets
+  // the draft state to INITIAL) does not fold the panel away mid-session.
+  const [ui, setUi] = useModuleState<{ indexerOpen: boolean }>("catalogue-ui", { indexerOpen: false });
   const [session, setSession] = useState<CatalogueEntry[]>([]);
   const [published, setPublished] = useState<CatalogueEntry[]>([]);
   const [stage, setStage] = useState<"idle" | "reading" | "measuring" | "saving">("idle");
@@ -91,6 +97,14 @@ function CatalogueIndexPanel() {
       cancelled = true;
     };
   }, []);
+
+  // Same de-duplication the Find tab does: a session entry wins over a
+  // published one with the same id. Memoised for useEntryThumbnails.
+  const all = useMemo(() => {
+    const byId = new Map<string, CatalogueEntry>();
+    for (const e of [...published, ...session]) byId.set(e.id, e);
+    return [...byId.values()];
+  }, [published, session]);
 
   const price = Number(s.priceInr);
   const canIndex = !!s.video && s.sellerName.trim().length > 0 && s.priceInr !== "" && Number.isFinite(price) && price >= 0;
@@ -138,7 +152,7 @@ function CatalogueIndexPanel() {
       const el = await loadVideo(s.video.url);
       for (const e of entries) {
         const canvas = await grabFrame(el, e.bestSec, 640);
-        e.palette = measurePalette(centrePixels(canvas));
+        e.palette = measurePalette(centrePixels(canvas, appConfig.pudavai.paletteCropFraction));
         const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.8));
         if (blob) frames[e.id] = URL.createObjectURL(blob);
       }
@@ -174,83 +188,134 @@ function CatalogueIndexPanel() {
     }
   };
 
+  const indexerOpen = ui.indexerOpen || !!s.video || !!s.result;
+
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="min-w-0 space-y-4">
+    <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
+      <aside className="space-y-4">
         <Card>
-          <CardHeader>
-            <CardTitle>1 · Seller video</CardTitle>
-          </CardHeader>
-          <CardBody className="space-y-4">
-            <VideoDrop
-              video={s.video}
-              onVideo={(v) => set({ video: v, draft: [], result: null, problems: [], savedMessage: null })}
-              sellerName={s.sellerName}
-              priceInr={s.priceInr}
-              onMeta={(m) => set(m)}
-            />
-            <div className="flex flex-wrap items-center gap-3">
-              <Button onClick={index} disabled={!canIndex || stage !== "idle" || !!h.running} data-testid="index-video">
-                {stage === "reading" || h.running === PURPOSE ? <Loader2 className="animate-spin" /> : <CloudUpload />} Index in the cloud
-              </Button>
-              <span className="text-[12.5px] text-muted-foreground">
-                {s.video
-                  ? `Sends this public video (${formatBytes(s.video.file.size)}) to cloud Gemini through Firebase AI Logic with App Check.`
-                  : "Needs a video, a seller name and a price."}
+          <CardBody className="space-y-3 py-4">
+            <div className="flex items-center gap-3">
+              <span className="grid size-[38px] shrink-0 place-items-center rounded-[12px] bg-primary-soft font-display text-[19px] font-semibold text-primary">
+                {(s.sellerName.trim() || appConfig.appName).slice(0, 1).toUpperCase()}
+              </span>
+              <span className="min-w-0">
+                <b className="block truncate text-[12px]">{s.sellerName.trim() || "Seller workspace"}</b>
+                <span className="text-[10px] text-muted-foreground">Operator view</span>
               </span>
             </div>
+            <p className="text-[11.5px] leading-[1.5] text-muted-foreground">
+              Clips here are public. They are the only thing in this app that crosses to the cloud.
+            </p>
           </CardBody>
         </Card>
-
-        <RunNotice purpose={PURPOSE} />
-        {stage === "measuring" && (
-          <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> Measuring colours on each best frame…
-          </p>
-        )}
-        {err && <p className="text-[13px] text-danger">{err}</p>}
-        {s.savedMessage && <p className="text-[13px] text-local">{s.savedMessage}</p>}
-
-        {s.result && (
-          <Card>
-            <CardHeader className="flex-wrap">
-              <CardTitle>2 · Check and fix labels</CardTitle>
-              <Stamp result={s.result} />
-            </CardHeader>
-            <CardBody className="space-y-3">
-              {s.problems.length > 0 && (
-                <ul className="rounded-md border border-[#ecdcb8] bg-cloud-soft px-3 py-2 text-[12.5px] text-[#6a4610]">
-                  {s.problems.map((p, i) => (
-                    <li key={i}>{p}</li>
-                  ))}
-                </ul>
-              )}
-              {s.draft.length === 0 ? (
-                <p className="text-[13px] text-muted-foreground">No sarees were found in this video.</p>
-              ) : (
-                <>
-                  <IndexPreview entries={s.draft} frames={s.frames} onChange={(draft) => set({ draft })} />
-                  <Button onClick={save} disabled={stage !== "idle"} data-testid="save-entries">
-                    {stage === "saving" ? <Loader2 className="animate-spin" /> : <Save />} Save {s.draft.length} to this browser
-                  </Button>
-                </>
-              )}
-            </CardBody>
-          </Card>
-        )}
-      </div>
-      <aside className="space-y-4">
         <PublishBar published={published} session={session} onSessionChange={refresh} />
       </aside>
+
+      <div className="min-w-0">
+        <SellerKpis entries={all} />
+
+        <Card className="overflow-hidden">
+          <CardHeader>
+            <div>
+              <CardTitle>All catalogue</CardTitle>
+              <p className="mt-1 text-[11px] text-muted-foreground">Read once in the cloud. Matched on every shopper&apos;s own device.</p>
+            </div>
+            <Button onClick={() => setUi({ indexerOpen: !indexerOpen })} aria-expanded={indexerOpen}>
+              {indexerOpen ? <X /> : <Plus />} {indexerOpen ? "Close" : "Index a clip"}
+            </Button>
+          </CardHeader>
+          <CatalogueTable entries={all} />
+          <div className="flex flex-wrap justify-between gap-2.5 border-t border-border px-5 py-3 text-[10px] text-muted-foreground">
+            <span>
+              {all.length} entr{all.length === 1 ? "y" : "ies"} from {new Set(all.map((e) => e.clipPath)).size} clip
+              {new Set(all.map((e) => e.clipPath)).size === 1 ? "" : "s"}
+            </span>
+            <span>
+              {published.length} published · {session.length} saved in this browser
+            </span>
+          </div>
+        </Card>
+
+        {indexerOpen && (
+          <div className="mt-4 space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>1 · Seller video</CardTitle>
+              </CardHeader>
+              <CardBody className="space-y-4">
+                <VideoDrop
+                  video={s.video}
+                  onVideo={(v) => set({ video: v, draft: [], result: null, problems: [], savedMessage: null })}
+                  sellerName={s.sellerName}
+                  priceInr={s.priceInr}
+                  onMeta={(m) => set(m)}
+                />
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button onClick={index} disabled={!canIndex || stage !== "idle" || !!h.running} data-testid="index-video">
+                    {stage === "reading" || h.running === PURPOSE ? <Loader2 className="animate-spin" /> : <CloudUpload />} Index in the cloud
+                  </Button>
+                  <span className="text-[12px] text-muted-foreground">
+                    {s.video
+                      ? `Sends this public video (${formatBytes(s.video.file.size)}) to cloud Gemini through Firebase AI Logic with App Check.`
+                      : "Needs a video, a seller name and a price."}
+                  </span>
+                </div>
+              </CardBody>
+            </Card>
+
+            <RunNotice purpose={PURPOSE} />
+            {stage === "measuring" && (
+              <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
+                <Loader2 className="size-4 animate-spin" /> Measuring colours on each best frame…
+              </p>
+            )}
+            {err && <p className="text-[13px] text-danger">{err}</p>}
+            {s.savedMessage && <p className="text-[13px] text-local-ink">{s.savedMessage}</p>}
+
+            {s.result && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>2 · Check and fix labels</CardTitle>
+                  <Stamp result={s.result} />
+                </CardHeader>
+                <CardBody className="space-y-3">
+                  {s.problems.length > 0 && (
+                    <ul className="rounded-[9px] border border-cloud-border bg-cloud-soft px-3 py-2 text-[12px] text-cloud-ink">
+                      {s.problems.map((p, i) => (
+                        <li key={i}>{p}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {s.draft.length === 0 ? (
+                    <p className="text-[13px] text-muted-foreground">No sarees were found in this video.</p>
+                  ) : (
+                    <>
+                      <IndexPreview entries={s.draft} frames={s.frames} onChange={(draft) => set({ draft })} />
+                      <Button onClick={save} disabled={stage !== "idle"} data-testid="save-entries">
+                        {stage === "saving" ? <Loader2 className="animate-spin" /> : <Save />} Save {s.draft.length} to this browser
+                      </Button>
+                    </>
+                  )}
+                </CardBody>
+              </Card>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
 export const catalogueIndexModule: WorkspaceModule = {
   id: CATALOGUE_MODULE_ID,
-  label: "Add a catalogue",
+  label: "Seller",
+  kicker: "CATALOG",
   icon: Store,
-  description: "Operator: index a seller's public video in the cloud, check the labels, publish.",
+  eyebrow: "Seller studio",
+  headline: "Your catalogue, thoughtfully\nat work for you.",
+  description:
+    "Drop a clip. The cloud model reads it once into searchable entries — colours, craft, motifs and the second each saree looks best at. Every shopper's device then matches against it locally.",
   systemInstruction: "",
   Panel: CatalogueIndexPanel,
 };

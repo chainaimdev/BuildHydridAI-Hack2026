@@ -2,7 +2,14 @@
  * App-wide configuration. Every value is driven by a NEXT_PUBLIC_* env flag
  * with a safe default, so behaviour changes without editing code.
  *
- * NEXT_PUBLIC_APP_NAME            Title shown in the top bar / login     (default "Pudavai Match")
+ * NEXT_PUBLIC_APP_NAME            Title shown in the top bar / login     (default "HeirLoom Finder")
+ * NEXT_PUBLIC_DEFAULT_THEME       Palette a first-time visitor sees      (default "rose")
+ *                                 One of rose | jade | indigo | terracotta | midnight.
+ *                                 An unknown value falls back to rose; the visitor's own
+ *                                 choice is remembered and wins over this.
+ * NEXT_PUBLIC_THEMES              Comma-separated palettes the picker offers
+ *                                 (default: all five, in that order). The default theme is
+ *                                 always included even if left out of the list.
  * NEXT_PUBLIC_AI_BACKEND          "firebase" | "mock"                    (default "firebase")
  *                                 "mock" is a deterministic test double with no network, used
  *                                 only by `npm run e2e` (playwright.config.ts sets it). The
@@ -12,10 +19,15 @@
  * NEXT_PUBLIC_MOCK_CLOUD_MS       mean cloud latency, test double        (default 900)
  * NEXT_PUBLIC_MOCK_DOWNLOAD_MS    simulated Nano download duration       (default 6000)
  *
- * Pudavai Match (Design V3.1 §8):
+ * Heirloom Finder (Design V3.1 §8):
  * NEXT_PUBLIC_MAX_FRAMES_TO_NANO  frames sent per on-device call         (default 1)
  * NEXT_PUBLIC_CROP_MAX_PX         longest side of the cropped photo      (default 768)
  * NEXT_PUBLIC_FRAME_STEP_SEC      seconds between sampled video frames   (default 1)
+ * NEXT_PUBLIC_PALETTE_CROP        centre fraction of a video frame measured for an
+ *                                 entry's palette, 0-1                   (default 0.8)
+ *                                 Lower crops the zari borders away; higher lets the
+ *                                 background cloth into the palette. Measured in
+ *                                 eval/results.md §2c.
  * NEXT_PUBLIC_TEST_MODE_MANDATE   always true in this build              (forced true)
  * NEXT_PUBLIC_MAX_VIDEO_MB        largest seller video sent inline       (default 18; Firebase's total request limit is 20 MB)
  *
@@ -61,9 +73,20 @@ function numAllowingZero(v: string | undefined, fallback: number): number {
 export type AIBackend = "mock" | "firebase";
 
 export const appConfig = {
-  appName: process.env.NEXT_PUBLIC_APP_NAME || "Pudavai Match",
+  appName: process.env.NEXT_PUBLIC_APP_NAME || "HeirLoom Finder",
   backend: (process.env.NEXT_PUBLIC_AI_BACKEND === "mock" ? "mock" : "firebase") as AIBackend,
   demoControls: process.env.NEXT_PUBLIC_DEMO_CONTROLS !== "false",
+  /**
+   * Presentation only. Validated against the real theme list in src/lib/theme.ts,
+   * which owns the ids; this module stays free of UI imports.
+   */
+  ui: {
+    defaultTheme: process.env.NEXT_PUBLIC_DEFAULT_THEME || "rose",
+    themes: (process.env.NEXT_PUBLIC_THEMES || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  },
   mock: {
     localLatencyMs: num(process.env.NEXT_PUBLIC_MOCK_LOCAL_MS, 150),
     cloudLatencyMs: num(process.env.NEXT_PUBLIC_MOCK_CLOUD_MS, 900),
@@ -73,6 +96,8 @@ export const appConfig = {
     maxFramesToNano: Math.floor(num(process.env.NEXT_PUBLIC_MAX_FRAMES_TO_NANO, 1)),
     cropMaxPx: Math.floor(num(process.env.NEXT_PUBLIC_CROP_MAX_PX, 768)),
     frameStepSec: num(process.env.NEXT_PUBLIC_FRAME_STEP_SEC, 1),
+    /** Clamped to (0, 1]: a fraction outside that cannot describe a crop. */
+    paletteCropFraction: Math.min(1, num(process.env.NEXT_PUBLIC_PALETTE_CROP, 0.8)),
     /** Always true in this build: mandates are signed with throwaway test keys and nothing is charged. */
     testModeMandate: true,
     maxVideoBytes: Math.floor(num(process.env.NEXT_PUBLIC_MAX_VIDEO_MB, 18) * 1024 * 1024),

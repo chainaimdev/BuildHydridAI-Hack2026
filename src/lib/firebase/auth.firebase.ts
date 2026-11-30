@@ -64,7 +64,7 @@ function startListener() {
   })().catch((e) => {
     // Allow a later call to retry (e.g. config fixed, network back).
     listenerStarted = false;
-    console.error("[Pudavai] Auth state listener failed to start:", e);
+    console.error("[Heirloom] Auth state listener failed to start:", e);
   });
 }
 

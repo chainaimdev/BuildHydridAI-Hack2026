@@ -57,7 +57,7 @@ export function RunNotice({ purpose }: { purpose: string }) {
   if (h.error && h.error.purpose === purpose) {
     const sug = h.error.suggestion;
     return (
-      <Card className="border-[#f1cdc6]">
+      <Card className="border-danger-border">
         <CardBody className="flex items-start gap-3 py-3.5">
           <AlertCircle className="mt-0.5 size-4 shrink-0 text-danger" />
           <div className="flex-1 space-y-2">

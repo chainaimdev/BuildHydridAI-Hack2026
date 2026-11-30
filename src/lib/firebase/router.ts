@@ -18,7 +18,7 @@
  * cloud. If only the cloud could serve the request, the run is blocked with
  * "needs_permission" so the UI can ask first.
  *
- * Data class (Pudavai Match, Design V3.1 §7) is applied BEFORE toggle and consent:
+ * Data class (Heirloom Finder, Design V3.1 §7) is applied BEFORE toggle and consent:
  *   private_image  → ONLY_ON_DEVICE always. Consent "Always" + a prefer-mode can no
  *                    longer upload her photo; with no local model the run is blocked
  *                    (never "needs_permission", which would offer the cloud).
@@ -92,7 +92,7 @@ export function cloudLocked(input: RouteInput): boolean {
 }
 
 /**
- * Pudavai rule 1 (+ rule 3 when RC forbids cloud words): this data may only ever
+ * Heirloom rule 1 (+ rule 3 when RC forbids cloud words): this data may only ever
  * reach a model created with ONLY_ON_DEVICE — whatever the toggle, task type or consent.
  */
 export function deviceOnlyClass(input: RouteInput): boolean {

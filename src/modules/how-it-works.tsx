@@ -3,7 +3,10 @@
 /** How it works — what runs where, the live call log, and what leaves the device (Design V3.1 §9). */
 import { Cloud, Cpu, Info } from "lucide-react";
 import type { WorkspaceModule } from "./types";
-import { useHybrid } from "@/state/hybrid-store";
+import { useHybrid, useModuleState } from "@/state/hybrid-store";
+import { TraceStage } from "@/components/howitworks/TraceStage";
+import { TraceReadout } from "@/components/howitworks/TraceReadout";
+import { TRACE_STEPS } from "@/components/howitworks/trace-steps";
 import { appConfig } from "@/lib/config";
 import { SDK_MODE_LABEL } from "@/lib/firebase";
 import { formatBytes } from "@/lib/pudavai/gate";
@@ -48,8 +51,23 @@ const RULES: [string, string][] = [
 
 function HowItWorksPanel() {
   const h = useHybrid();
+  // Kept in the store so the step survives a tab switch, like the other tabs' flows.
+  const [trace, setTrace] = useModuleState<{ step: number }>("trace", { step: 0 });
+  const step = Math.min(Math.max(trace.step, 0), TRACE_STEPS.length - 1);
+
   return (
     <div className="space-y-5">
+      <div className="flex justify-end">
+        <span className="rounded-full border border-border bg-surface px-3.5 py-2.5 text-[12px] text-muted-foreground">
+          Live trace · {TRACE_STEPS.length} steps
+        </span>
+      </div>
+
+      <div className="grid items-start gap-[18px] xl:grid-cols-[minmax(0,1.62fr)_minmax(280px,0.95fr)]">
+        <TraceStage step={step} onStep={(n) => setTrace({ step: n })} />
+        <TraceReadout step={step} />
+      </div>
+
       <div className="grid gap-4 md:grid-cols-2">
         {CALLS.map((c) => (
           <Card key={c.name}>
@@ -178,8 +196,12 @@ function HowItWorksPanel() {
 export const howItWorksModule: WorkspaceModule = {
   id: "how-it-works",
   label: "How it works",
+  kicker: "HYBRID AI",
   icon: Info,
-  description: "What runs where, every AI call this session, and what leaves the device.",
+  eyebrow: "Firebase AI Logic · hybrid inference",
+  headline: "Two AI calls.\nOnly one of them leaves.",
+  description:
+    "The buyer's photo is pinned to her own laptop by the data class, before consent is even asked. The seller's public clip is the only thing that ever reaches the cloud. Watch it happen, step by step.",
   systemInstruction: "",
   Panel: HowItWorksPanel,
 };

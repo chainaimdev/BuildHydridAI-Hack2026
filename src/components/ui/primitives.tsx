@@ -5,15 +5,33 @@ import * as SwitchPrimitive from "@radix-ui/react-switch";
 import * as ProgressPrimitive from "@radix-ui/react-progress";
 import { cn } from "@/lib/utils";
 
+/**
+ * Shared presentational primitives.
+ *
+ * Every colour here is a theme token from app/globals.css, never a literal:
+ * the five palettes include a dark one (Midnight), where a baked-in light hex
+ * stays stubbornly light. The *-ink and *-border tokens exist for exactly the
+ * places that used to hold hexes — soft status backgrounds needing readable
+ * text and a hairline edge in both light and dark palettes.
+ *
+ * The exported API is unchanged, which is why re-skinning did not touch the
+ * call sites in the modules and feature components.
+ */
+
 /* ---------- Card ---------- */
 export function Card({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-lg border border-border bg-surface", className)} {...p} />;
+  return <div className={cn("rounded-card border border-border bg-surface shadow-card", className)} {...p} />;
 }
 export function CardHeader({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex items-center justify-between gap-3 border-b border-border px-5 py-3", className)} {...p} />;
+  return (
+    <div
+      className={cn("flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-[18px]", className)}
+      {...p}
+    />
+  );
 }
 export function CardTitle({ className, ...p }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h2 className={cn("text-[14px] font-semibold text-foreground", className)} {...p} />;
+  return <h2 className={cn("font-display text-[19px] font-semibold tracking-[-0.01em] text-foreground", className)} {...p} />;
 }
 export function CardBody({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("px-5 py-4", className)} {...p} />;
@@ -34,11 +52,11 @@ export function Dot({ tone, className }: { tone: Tone; className?: string }) {
 
 /* ---------- Badge ---------- */
 const badgeTone: Record<Tone, string> = {
-  local: "bg-local-soft text-[#1f5e3a] border-[#cfe3d5]",
-  cloud: "bg-cloud-soft text-[#7f5410] border-[#ecdcb8]",
-  danger: "bg-danger-soft text-danger border-[#f1cdc6]",
-  idle: "bg-muted text-muted-foreground border-border",
-  primary: "bg-primary-soft text-primary border-[#ecd0c0]",
+  local: "border-local-border bg-local-soft text-local-ink",
+  cloud: "border-cloud-border bg-cloud-soft text-cloud-ink",
+  danger: "border-danger-border bg-danger-soft text-danger",
+  idle: "border-border bg-muted text-muted-foreground",
+  primary: "border-accent/30 bg-primary-soft text-primary",
 };
 export function Badge({
   tone = "idle",
@@ -54,7 +72,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[12px] font-medium leading-5",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-[11px] font-semibold leading-5",
         badgeTone[tone],
         className,
       )}
@@ -83,7 +101,7 @@ export function Switch({
       checked={checked}
       disabled={disabled}
       onCheckedChange={onCheckedChange}
-      className="peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-[#d9cfbd] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-[state=checked]:bg-primary"
+      className="peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-switch-track transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-[state=checked]:bg-primary"
     >
       <SwitchPrimitive.Thumb className="pointer-events-none block size-4 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0.5" />
     </SwitchPrimitive.Root>
@@ -95,10 +113,10 @@ export function Progress({ value, className }: { value: number; className?: stri
   return (
     <ProgressPrimitive.Root
       value={value}
-      className={cn("relative h-1.5 w-full overflow-hidden rounded-full bg-muted", className)}
+      className={cn("relative h-[5px] w-full overflow-hidden rounded-full bg-subtle-hover", className)}
     >
       <ProgressPrimitive.Indicator
-        className="h-full bg-primary transition-transform duration-150"
+        className="h-full rounded-full bg-accent transition-transform duration-150"
         style={{ transform: `translateX(-${100 - value}%)` }}
       />
     </ProgressPrimitive.Root>
@@ -120,7 +138,7 @@ export function Segmented<T extends string>({
   size?: "default" | "sm";
 }) {
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className="inline-flex rounded-md border border-border bg-muted p-0.5">
+    <div role="radiogroup" aria-label={ariaLabel} className="inline-flex rounded-full border border-border bg-muted p-0.5">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -132,9 +150,9 @@ export function Segmented<T extends string>({
             title={o.hint}
             onClick={() => onChange(o.value)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-[5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
-              size === "sm" ? "h-7 px-2.5 text-[12.5px]" : "h-8 px-3.5 text-[13px]",
-              active ? "bg-surface text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-border" : "text-muted-foreground hover:text-foreground",
+              "inline-flex items-center gap-1.5 rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
+              size === "sm" ? "h-7 px-2.5 text-[11.5px]" : "h-8 px-3.5 text-[12.5px]",
+              active ? "bg-surface text-foreground shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {o.label}
@@ -147,7 +165,7 @@ export function Segmented<T extends string>({
 
 /* ---------- Label ---------- */
 export function FieldLabel({ className, ...p }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("text-[12px] font-medium uppercase tracking-wide text-muted-foreground", className)} {...p} />;
+  return <label className={cn("text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground", className)} {...p} />;
 }
 
 /* ---------- Toggle chip ---------- */
@@ -171,10 +189,10 @@ export function Chip({
       title={title}
       onClick={onClick}
       className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-[11.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active
-          ? "border-primary bg-primary-soft text-primary"
-          : "border-border bg-surface text-foreground hover:bg-muted",
+          ? "border-accent bg-accent-soft font-semibold text-primary"
+          : "border-border bg-surface text-muted-foreground hover:bg-muted hover:text-foreground",
         className,
       )}
     >
@@ -183,7 +201,10 @@ export function Chip({
   );
 }
 
-/* ---------- Number stepper ---------- */
+/* ---------- Number stepper ----------
+   No call sites today (the shop code that used it is gone). Kept and
+   token-cleaned rather than deleted, because removing it is a code-shape
+   decision for the clean-up noted in PROJECT_CONTEXT, not a re-skin. */
 export function Stepper({
   value,
   onChange,
@@ -203,7 +224,7 @@ export function Stepper({
 }) {
   const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v / step) * step));
   return (
-    <div className="inline-flex h-9 items-center rounded-md border border-border bg-surface" role="group" aria-label={ariaLabel}>
+    <div className="inline-flex h-9 items-center rounded-[9px] border border-border bg-surface" role="group" aria-label={ariaLabel}>
       <button
         type="button"
         aria-label="Decrease"
@@ -213,7 +234,7 @@ export function Stepper({
       >
         −
       </button>
-      <span className="min-w-14 border-x border-border px-2 text-center font-mono text-[13.5px] tabular-nums" aria-live="polite">
+      <span className="min-w-14 border-x border-border px-2 text-center font-mono text-[13.5px]" aria-live="polite">
         {value}
         {unit ? ` ${unit}` : ""}
       </span>
@@ -232,4 +253,4 @@ export function Stepper({
 
 /* ---------- Text input ---------- */
 export const inputClass =
-  "block w-full rounded-md border border-border bg-surface px-3 py-2 text-[14px] leading-relaxed placeholder:text-idle focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20";
+  "block w-full rounded-[9px] border border-border bg-surface px-3 py-2 text-[13.5px] leading-relaxed placeholder:text-idle focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20";

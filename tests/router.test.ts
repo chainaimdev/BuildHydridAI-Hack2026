@@ -110,7 +110,7 @@ test("Inspector shows a Cloud permission step", () => {
   assert.equal(step?.value, "Off");
 });
 
-// ---- Pudavai Match data-class rules (Design V3.1 §7) ----
+// ---- Heirloom Finder data-class rules (Design V3.1 §7) ----
 const TOGGLES = ["auto", "local", "cloud"] as const;
 const TASKS = ["quick", "deep"] as const;
 const NANOS = ["ready", "downloadable", "downloading", "unavailable"] as const;

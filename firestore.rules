@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Pudavai Match — Firestore security rules.
+// Heirloom Finder — Firestore security rules.
 //
 // A signed-in user may read and write their own run history, and nothing else
 // in the database is reachable from a client.

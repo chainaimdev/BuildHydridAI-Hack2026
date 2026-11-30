@@ -99,7 +99,7 @@ let lastError: SyncError | null = null;
 
 function fail(where: string, e: unknown): SyncError {
   lastError = toSyncError(e);
-  console.warn(`[Pudavai] Firestore ${where} failed (${lastError.code}): ${lastError.message}`);
+  console.warn(`[Heirloom] Firestore ${where} failed (${lastError.code}): ${lastError.message}`);
   return lastError;
 }
 

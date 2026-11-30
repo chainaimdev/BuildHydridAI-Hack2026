@@ -1,4 +1,4 @@
-# CLAUDE.md — Pudavai Match (#BuildHybridAI 2026)
+# CLAUDE.md — Heirloom Finder (#BuildHybridAI 2026)
 
 Read `PROJECT_CONTEXT.md` first: it is the ground truth (status, decisions, where things are, what is not done).
 Also obey `AGENTS.md`: this Next.js version differs from training data; read `node_modules/next/dist/docs/` before

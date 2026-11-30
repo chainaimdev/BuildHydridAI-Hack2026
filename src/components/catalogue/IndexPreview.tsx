@@ -7,7 +7,7 @@ import { labToHex } from "@/lib/vision/colour";
 import { Badge, Card, CardBody, Chip, FieldLabel } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 
-const sel = "h-8 rounded-md border border-border bg-surface px-2 text-[13px]";
+const sel = "h-8 rounded-[9px] border border-border bg-surface px-2 text-[13px]";
 
 /** Check and fix labels before saving. Every value is chosen from the same lists as the wish. */
 export function IndexPreview({
@@ -31,9 +31,9 @@ export function IndexPreview({
             <div className="space-y-2">
               {frames[e.id] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={frames[e.id]} alt={`Frame at ${e.bestSec}s`} className="w-full rounded-md border border-border" />
+                <img src={frames[e.id]} alt={`Frame at ${e.bestSec}s`} className="w-full rounded-[9px] border border-border" />
               ) : (
-                <div className="aspect-video w-full rounded-md bg-muted" />
+                <div className="aspect-video w-full rounded-[9px] bg-muted" />
               )}
               <div className="flex flex-wrap gap-1">
                 {e.palette.map((p, j) => (

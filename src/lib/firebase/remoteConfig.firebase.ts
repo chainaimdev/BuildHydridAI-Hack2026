@@ -75,7 +75,7 @@ export const firebaseRemoteConfig: RemoteConfigService = {
       await fetchActivate(rc);
       fetched = true;
     } catch (e) {
-      console.warn("[Pudavai] Remote Config fetch failed; using defaults:", e);
+      console.warn("[Heirloom] Remote Config fetch failed; using defaults:", e);
     }
 
     const v = (key: keyof RemoteConfigValues) => getValue(rc, key);

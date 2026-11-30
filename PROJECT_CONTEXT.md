@@ -1,4 +1,4 @@
-# PROJECT_CONTEXT — Pudavai Match (ground truth for future sessions)
+# PROJECT_CONTEXT — Heirloom Finder (ground truth for future sessions)
 
 Last updated: 29 Nov 2026 (evening). Source design: *Pudavai Match — Design V3.1 (grounded in the HybridCart shell code)*,
 which updates *Design V3*.

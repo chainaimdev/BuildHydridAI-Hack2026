@@ -76,7 +76,20 @@ export function canvasPixels(canvas: HTMLCanvasElement): Uint8ClampedArray {
 }
 
 /** Centre region of a frame (the saree usually fills the middle of a seller clip). */
-export function centrePixels(canvas: HTMLCanvasElement, fraction = 0.6): Uint8ClampedArray {
+/**
+ * Centre crop of a frame, to keep the background out of the measured palette.
+ *
+ * The fraction is a real trade-off and was measured on the three published
+ * clips (eval/results.md §2c): too tight and the zari borders — which sit at
+ * the edges of a saree laid flat — are cropped away entirely, so a gold border
+ * cannot be matched at all; too loose and the cloth the saree is lying on
+ * becomes a palette colour in its own right and can match a wish falsely.
+ *
+ * 0.8 was the best of 0.6 / 0.7 / 0.8 / 0.9 / 1.0: it is the first fraction
+ * where gold clears the 4% border share threshold in MIN_SHARE, and widening
+ * further buys nothing while adding background.
+ */
+export function centrePixels(canvas: HTMLCanvasElement, fraction = 0.8): Uint8ClampedArray {
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("Canvas 2D is not available.");
   const w = Math.max(1, Math.round(canvas.width * fraction));

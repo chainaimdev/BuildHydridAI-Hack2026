@@ -7,6 +7,10 @@
  *   - any request whose URL or body carries JPEG/PNG data, raw or base64.
  * Runs once with Gemini Nano ready and once with no local model (manual chips).
  *
+ * Tabs are How it works -> Seller -> Buyer. The buyer's flow is a conversation:
+ * "Add the photo" reveals the framer in the thread, and sending makes the wish
+ * and ranks in one action.
+ *
  * Fixtures (tests/e2e/fixtures) are synthetic and made with ffmpeg:
  *   seller-clip.mp4  6 s VP9: 4 s maroon with a gold band, then 2 s navy
  *   saree-photo.png  maroon with a gold band
@@ -47,13 +51,16 @@ function recordRequests(page: Page): Recorder {
 
 async function signIn(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: /Continue as Demo User/ }).click();
-  await expect(page.getByRole("tab", { name: /Find a saree/ })).toBeVisible();
+  await page.getByRole("button", { name: /Continue anonymously/ }).click();
+  // Tabs are How it works -> Seller -> Buyer, and the explainer is the landing tab.
+  await expect(page.getByRole("tab", { name: /How it works/ })).toBeVisible();
 }
 
 /** Operator indexes the fixture clip (call B, mock cloud) and saves it to this browser. */
 async function indexFixtureClip(page: Page) {
-  await page.getByRole("tab", { name: /Add a catalogue/ }).click();
+  await page.getByRole("tab", { name: /Seller/ }).click();
+  // The catalogue is the landing view of the Seller tab; the indexing flow opens from it.
+  await page.getByRole("button", { name: /Index a clip/ }).click();
   await page.getByTestId("video-input").setInputFiles({
     name: "seller-clip.mp4",
     mimeType: "video/mp4",
@@ -72,7 +79,9 @@ async function indexFixtureClip(page: Page) {
 }
 
 async function searchToApproval(page: Page, expectManual: boolean) {
-  await page.getByRole("tab", { name: /Find a saree/ }).click();
+  await page.getByRole("tab", { name: /Buyer/ }).click();
+  // Framing happens in the transcript, so the framer is revealed first.
+  await page.getByRole("button", { name: /Add the photo/ }).click();
   await page.getByTestId("photo-input").setInputFiles(path.join(FIX, "saree-photo.png"));
   await expect(page.getByTestId("framer-image")).toBeVisible();
   await page.getByTestId("use-frame").click();
@@ -94,6 +103,8 @@ async function searchToApproval(page: Page, expectManual: boolean) {
   const wishText = await wishCard.innerText();
   for (const leak of ["Lakshmi", "Mylapore", "Amma", "9840012345"]) expect(wishText).not.toContain(leak);
 
+  // Sending makes the wish AND ranks, so matches are already up; this reloads
+  // the catalogue and re-ranks, which must not send anything either.
   await page.getByTestId("find-matches").click();
   const first = page.getByTestId("match").first();
   await expect(first).toBeVisible();
@@ -128,7 +139,7 @@ test("No local model: the search completes with manual chips and sends no image 
   await signIn(page);
   await indexFixtureClip(page);
   await page.getByRole("button", { name: "Local model unavailable" }).click();
-  await page.getByRole("tab", { name: /Find a saree/ }).click();
+  await page.getByRole("tab", { name: /Buyer/ }).click();
   await expect(page.getByTestId("model-status")).toHaveAttribute("data-nano", "unavailable");
   const rec = recordRequests(page);
   await searchToApproval(page, true);

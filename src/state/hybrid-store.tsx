@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Single client-side store for Pudavai Match. Holds runtime capability
+ * Single client-side store for Heirloom Finder. Holds runtime capability
  * (network, Gemini Nano), Remote Config, cloud permission and request
  * history, and exposes actions. Components read from useHybrid(); they never
  * call Firebase directly.
@@ -12,7 +12,7 @@
  *  2. Whenever the SDK mode could reach the cloud (anything but
  *     ONLY_ON_DEVICE), the FINAL prompt is passed through redact().
  *  3. History written to the (cloud) RunStore holds redacted text only.
- *  4. (Pudavai) Requests carry a data class; the router pins private images to
+ *  4. (Heirloom) Requests carry a data class; the router pins private images to
  *     ONLY_ON_DEVICE whatever the toggle or consent, and the gate (lib/pudavai/gate)
  *     refuses any cloud-capable request that carries an image, or anything but
  *     text from the search tab. Private requests are logged without their text.
@@ -232,7 +232,7 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
     services.remoteConfig
       .fetchAndActivate()
       .then(setRcSnap)
-      .catch((e) => console.warn("[Pudavai] Remote Config unavailable; using defaults:", e));
+      .catch((e) => console.warn("[Heirloom] Remote Config unavailable; using defaults:", e));
     services.runs
       .list(user.uid)
       .then((list) => {
@@ -381,7 +381,7 @@ export function HybridProvider({ user, children }: { user: DemoUser; children: R
       }
 
       // Guarantee: only an ONLY_ON_DEVICE request may carry the profile or unredacted text.
-      // Pudavai (parts) requests never get the shopping profile.
+      // Heirloom (parts) requests never get the shopping profile.
       const deviceOnly = decision.sdkMode === "only_on_device";
       // No local context exists any more: the shopping profile went with the
       // shop code. Kept as a named constant so the prompt-building contract and

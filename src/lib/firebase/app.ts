@@ -72,7 +72,7 @@ export function getFirebaseRuntime(): Promise<FirebaseRuntime> {
       });
     } else {
       console.warn(
-        "[Pudavai] NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY is empty: App Check is not initialised, " +
+        "[Heirloom] NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY is empty: App Check is not initialised, " +
           "so requests will be rejected once App Check is enforced.",
       );
     }

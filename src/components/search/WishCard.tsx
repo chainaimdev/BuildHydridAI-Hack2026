@@ -84,7 +84,7 @@ export function WishCard({
         {result ? <Stamp result={result} /> : <Badge tone="local">Made by you on this device · no AI call</Badge>}
       </CardHeader>
       <CardBody className="space-y-4">
-        {note && <p className="rounded-md bg-muted px-3 py-2 text-[12.5px] text-muted-foreground">{note}</p>}
+        {note && <p className="rounded-[9px] bg-muted px-3 py-2 text-[12.5px] text-muted-foreground">{note}</p>}
 
         <div className="space-y-1.5">
           <FieldLabel>
@@ -103,7 +103,7 @@ export function WishCard({
                   aria-label="Colour role"
                   value={c.role}
                   onChange={(e) => setColour(i, { role: e.target.value as ColourRole })}
-                  className="h-8 rounded-md border border-border bg-surface px-2 text-[13px]"
+                  className="h-8 rounded-[9px] border border-border bg-surface px-2 text-[13px]"
                 >
                   {COLOUR_ROLES.map((r) => (
                     <option key={r}>{r}</option>
@@ -113,7 +113,7 @@ export function WishCard({
                   aria-label="Colour name"
                   value={c.name}
                   onChange={(e) => setColour(i, { name: e.target.value as ColourName })}
-                  className="h-8 rounded-md border border-border bg-surface px-2 text-[13px]"
+                  className="h-8 rounded-[9px] border border-border bg-surface px-2 text-[13px]"
                 >
                   {COLOUR_NAMES.map((n) => (
                     <option key={n}>{n}</option>

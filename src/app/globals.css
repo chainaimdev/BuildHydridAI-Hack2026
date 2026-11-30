@@ -1,70 +1,301 @@
 @import "tailwindcss";
 
-/* HybridCart AI: warm ivory surfaces, ink text, ONE deep clay accent (--primary).
-   Status colours only: green = on-device, amber = cloud, red = error. */
+/* =============================================================================
+   HeirLoom Finder — theme system.
+
+   Five palettes, chosen by html[data-theme]. The boot script in app/layout.tsx
+   sets the attribute before first paint; src/lib/theme.ts remembers the choice
+   and is the single list of theme ids.
+
+   Each theme block sets ONLY the 15 base colours. Everything else is derived
+   once, below, with color-mix(), so adding a theme means one block here and one
+   entry in src/lib/theme.ts — no per-theme component CSS anywhere.
+
+   Status colours keep their meaning in every theme:
+     --local = ran on this device · --cloud = crossed to the cloud · --danger = refused/error
+   ============================================================================= */
+
+/* ---- Silk Rose (default) ---- */
+:root,
+html[data-theme="rose"] {
+  --ink: #241b23;
+  --muted: #81747e;
+  --paper: #fbf8f4;
+  --white: #ffffff;
+  --line: #eee5e0;
+  --plum: #693b5b;
+  --rose: #cc6c82;
+  --gold: #bd9050;
+  --local: #4f8a63;
+  --local-bg: #edf5ee;
+  --cloud: #a9742f;
+  --cloud-bg: #faf1e4;
+  --danger: #bd4f3f;
+  --danger-bg: #fbeeeb;
+  --shadow: 0 18px 55px #38252a12;
+  color-scheme: light;
+}
+
+html[data-theme="jade"] {
+  --ink: #163a34;
+  --muted: #66827a;
+  --paper: #eff7f3;
+  --white: #fbfffd;
+  --line: #d5e7df;
+  --plum: #176b5d;
+  --rose: #38a88c;
+  --gold: #c29342;
+  --local: #1f7a5a;
+  --local-bg: #e3f2ea;
+  --cloud: #a9742f;
+  --cloud-bg: #f7efe2;
+  --danger: #b8483c;
+  --danger-bg: #f9eae7;
+  --shadow: 0 20px 55px #174c3d18;
+  color-scheme: light;
+}
+
+html[data-theme="indigo"] {
+  --ink: #222544;
+  --muted: #737794;
+  --paper: #f3f3fb;
+  --white: #ffffff;
+  --line: #e1e2f0;
+  --plum: #4d4e9a;
+  --rose: #8584df;
+  --gold: #c3954d;
+  --local: #3a7a5c;
+  --local-bg: #e7f2eb;
+  --cloud: #9d7033;
+  --cloud-bg: #f7efe1;
+  --danger: #b54c42;
+  --danger-bg: #f9eae8;
+  --shadow: 0 20px 55px #31347718;
+  color-scheme: light;
+}
+
+html[data-theme="terracotta"] {
+  --ink: #482b23;
+  --muted: #917267;
+  --paper: #fcf3ed;
+  --white: #fffdfa;
+  --line: #eedbd0;
+  --plum: #974d36;
+  --rose: #d77b58;
+  --gold: #b88739;
+  --local: #4e7d57;
+  --local-bg: #eaf3ec;
+  --cloud: #a2702c;
+  --cloud-bg: #f9eedd;
+  --danger: #b2422c;
+  --danger-bg: #fae9e4;
+  --shadow: 0 20px 55px #793f2b18;
+  color-scheme: light;
+}
+
+html[data-theme="midnight"] {
+  --ink: #f5f0f4;
+  --muted: #b0a8bb;
+  --paper: #171621;
+  --white: #242331;
+  --line: #393747;
+  --plum: #a879ca;
+  --rose: #e38cb5;
+  --gold: #e2b968;
+  --local: #6fd79a;
+  --local-bg: #1d3329;
+  --cloud: #e2b968;
+  --cloud-bg: #332a1b;
+  --danger: #ef8171;
+  --danger-bg: #36211f;
+  --shadow: 0 20px 55px #05040b70;
+  color-scheme: dark;
+}
+
+/* ---- Derived, theme-independent. One formula, every palette. --------------
+   These live on :root (= html), the same element data-theme sits on, so each
+   color-mix() resolves against the palette currently in force. Light themes
+   mix toward a dark --ink and dark themes toward a light one, so "ink" shades
+   stay readable in both directions without a second set of values. */
 :root {
-  --background: #f7f3ea;
-  --surface: #fffdf8;
-  --foreground: #1f1b16;
-  --muted: #f1ebdf;
-  --muted-foreground: #5f574c;
-  --border: #e4dac8;
-  --ring: #a0482b;
-  --primary: #a0482b;
-  --primary-hover: #873c23;
-  --primary-foreground: #fffdf8;
-  --primary-soft: #f6e6dc;
-
-  --local: #2e7d4f;
-  --local-soft: #e7f2ea;
-  --cloud: #b7791f;
-  --cloud-soft: #fbf1dd;
-  --danger: #b42318;
-  --danger-soft: #fcebe8;
-  --idle: #9b9282;
+  --surface-muted: color-mix(in srgb, var(--line) 45%, var(--paper));
+  --subtle-hover: color-mix(in srgb, var(--line) 65%, var(--paper));
+  --idle: color-mix(in srgb, var(--muted) 72%, var(--paper));
+  --primary-hover: color-mix(in srgb, var(--plum) 86%, var(--ink));
+  --primary-soft: color-mix(in srgb, var(--rose) 12%, var(--white));
+  --accent-soft: color-mix(in srgb, var(--rose) 10%, var(--white));
+  --local-border: color-mix(in srgb, var(--local) 35%, var(--line));
+  --local-ink: color-mix(in srgb, var(--local) 86%, var(--ink));
+  --cloud-border: color-mix(in srgb, var(--cloud) 35%, var(--line));
+  --cloud-ink: color-mix(in srgb, var(--cloud) 86%, var(--ink));
+  --danger-border: color-mix(in srgb, var(--danger) 35%, var(--line));
+  --overlay: color-mix(in srgb, var(--ink) 45%, transparent);
+  --switch-track: color-mix(in srgb, var(--line) 80%, var(--muted));
 }
 
+/* ---- Tailwind token bridge ------------------------------------------------
+   `inline` keeps the var() references unresolved in the generated utilities,
+   so every utility re-resolves per element and a data-theme swap repaints the
+   whole app with no JS and no class changes. Names match the ones already used
+   across the components (bg-surface, text-muted-foreground, border-border …),
+   so switching palettes needed no call-site renaming. */
 @theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-ring: var(--ring);
-  --color-primary: var(--primary);
+  --color-background: var(--paper);
+  --color-surface: var(--white);
+  --color-foreground: var(--ink);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--muted);
+  --color-subtle-hover: var(--subtle-hover);
+  --color-border: var(--line);
+  --color-ring: var(--rose);
+
+  --color-primary: var(--plum);
   --color-primary-hover: var(--primary-hover);
-  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-foreground: #ffffff;
   --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--rose);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+
   --color-local: var(--local);
-  --color-local-soft: var(--local-soft);
+  --color-local-soft: var(--local-bg);
+  --color-local-border: var(--local-border);
+  --color-local-ink: var(--local-ink);
   --color-cloud: var(--cloud);
-  --color-cloud-soft: var(--cloud-soft);
+  --color-cloud-soft: var(--cloud-bg);
+  --color-cloud-border: var(--cloud-border);
+  --color-cloud-ink: var(--cloud-ink);
   --color-danger: var(--danger);
-  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
   --color-idle: var(--idle);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-overlay: var(--overlay);
+  --color-switch-track: var(--switch-track);
+
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-card: 18px;
+  --shadow-card: var(--shadow);
+
+  /* Animations are theme tokens, not hand-written .animate-* classes: only a
+     real utility composes with a variant, and the play button's sheen needs
+     `after:animate-gloss`. Keyframes are plain CSS below. */
+  --animate-arrive: arrive 0.36s ease both;
+  --animate-pill-in: pill-in 220ms ease-out;
+  --animate-match-in: match-in 0.45s ease both;
+  --animate-shake: shake 0.42s ease;
+  --animate-flare: flare 0.5s ease;
+  --animate-ring: ring 1.5s ease-out infinite;
+  --animate-gloss: gloss 4s ease-in-out infinite;
 }
 
-* {
-  border-color: var(--border);
+/* ---- base -----------------------------------------------------------------
+   IN @layer base ON PURPOSE. An unlayered rule beats every rule inside a
+   cascade layer, whatever the specificity, and Tailwind v4 emits all utilities
+   into `@layer utilities`. Left unlayered, the three resets below quietly won
+   against the utilities everywhere in the app:
+
+     button { color: inherit }        beat text-primary-foreground, text-danger …
+     button, input … { font: inherit } beat text-[12.5px], font-semibold, font-display …
+     * { border-color: … }             beat border-accent, border-local-border …
+
+   so a plum button rendered with dark, unbolded body text and every coloured
+   border collapsed to the default line colour. Inside the layer the resets
+   still apply to unstyled elements and utilities win again. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    transition:
+      background 0.35s,
+      color 0.35s;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    color: inherit;
+  }
+
+  /* Outline only — the reference stylesheet also forced a border-radius here,
+     which reshapes pill and circular controls while they hold focus. */
+  :focus-visible {
+    outline: 2px solid var(--rose);
+    outline-offset: 2px;
+  }
 }
 
-html,
-body {
-  height: 100%;
+/* Figures line up in tables, byte counts and latencies. In the utilities layer
+   so it composes with Tailwind's own font-mono rather than fighting it. */
+@layer utilities {
+  .font-mono,
+  .mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mono {
+    font-family: var(--font-jetbrains), ui-monospace, monospace;
+  }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  -webkit-font-smoothing: antialiased;
+/* ---- theme picker swatches ------------------------------------------------
+   Each swatch shows its own palette, so these two colours are deliberately
+   literal: a swatch cannot be painted in the theme currently in force. */
+@layer components {
+.theme-dot[data-theme="rose"] {
+  background: linear-gradient(135deg, #693b5b, #cc6c82);
+}
+.theme-dot[data-theme="jade"] {
+  background: linear-gradient(135deg, #176b5d, #38a88c);
+}
+.theme-dot[data-theme="indigo"] {
+  background: linear-gradient(135deg, #4d4e9a, #8584df);
+}
+.theme-dot[data-theme="terracotta"] {
+  background: linear-gradient(135deg, #974d36, #d77b58);
+}
+.theme-dot[data-theme="midnight"] {
+  background: linear-gradient(135deg, #242331, #e38cb5);
+}
+} /* @layer components */
+
+/* ---- animations -----------------------------------------------------------
+   Short and purposeful: these carry the routing story on the demo video.
+   Every one is disabled under prefers-reduced-motion at the end of this file. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-/* Short, readable transitions for state changes on a demo video. */
 @keyframes pill-in {
   from {
     opacity: 0.4;
@@ -75,12 +306,300 @@ body {
     transform: none;
   }
 }
-.animate-pill-in {
-  animation: pill-in 220ms ease-out;
+
+@keyframes match-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The refused packet jolting off the barrier. */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+/* The barrier flaring as it refuses. */
+@keyframes flare {
+  0% {
+    opacity: 0.3;
+    stroke-width: 2.6;
+  }
+  40% {
+    opacity: 1;
+    stroke-width: 5;
+  }
+  100% {
+    opacity: 1;
+    stroke-width: 2.6;
+  }
+}
+
+/* Gemini Nano working on this device. */
+@keyframes ring {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+/* Sheen across the play button. */
+@keyframes gloss {
+  0%,
+  58% {
+    left: -45%;
+  }
+  88%,
+  100% {
+    left: 130%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-pill-in {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
+
+/* =============================================================================
+   Hybrid-inference trace (src/components/howitworks).
+
+   SVG presentation lives here rather than in utilities: stroke-dasharray,
+   marker-end, fill rules and the packet's kind-coded colours are awkward or
+   impossible as classes, and the diagram is one component. Everything still
+   reads theme tokens, so the trace repaints with the palette.
+   ============================================================================= */
+@layer components {
+.trace svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* trust zones */
+.trace .zone {
+  fill: none;
+  stroke-width: 1.4;
+  stroke-dasharray: 7 6;
+}
+.trace .zone-fill {
+  opacity: 0.5;
+}
+.trace .z-dev {
+  stroke: var(--local);
+}
+.trace .zf-dev {
+  fill: var(--local-bg);
+}
+.trace .z-ops {
+  stroke: var(--plum);
+}
+.trace .zf-ops {
+  fill: color-mix(in srgb, var(--plum) 9%, transparent);
+}
+.trace .z-cld {
+  stroke: var(--cloud);
+  stroke-dasharray: none;
+}
+.trace .zf-cld {
+  fill: var(--cloud-bg);
+}
+.trace .zlabel {
+  font:
+    700 9.5px var(--font-dm-sans),
+    sans-serif;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.trace .zl-dev {
+  fill: var(--local);
+}
+.trace .zl-ops {
+  fill: var(--plum);
+}
+.trace .zl-cld {
+  fill: var(--cloud);
+}
+
+/* nodes */
+.trace .nd rect,
+.trace .nd polygon {
+  fill: var(--white);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.trace .nd .t {
+  font:
+    600 11px var(--font-dm-sans),
+    sans-serif;
+  fill: var(--ink);
+}
+.trace .nd .s {
+  font:
+    500 9px var(--font-jetbrains),
+    monospace;
+  fill: var(--muted);
+}
+.trace .nd.lit rect,
+.trace .nd.lit polygon {
+  stroke: var(--rose);
+  stroke-width: 2.1;
+  filter: url(#traceGlow);
+}
+.trace .nd.lit .t {
+  fill: var(--plum);
+}
+.trace .nd.nano rect {
+  stroke: var(--local);
+}
+.trace .nd.nano .t {
+  fill: var(--local);
+}
+.trace .nd.cld rect {
+  stroke: var(--cloud);
+}
+.trace .nd.cld .t {
+  fill: var(--cloud);
+}
+
+/* wires */
+.trace .wire {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.6;
+}
+.trace .wire.ret {
+  stroke: var(--muted);
+  stroke-dasharray: 3 5;
+  opacity: 0.65;
+}
+.trace .wire.blocked {
+  stroke: var(--danger);
+  stroke-dasharray: 5 5;
+  opacity: 0.55;
+}
+.trace .wlab {
+  font:
+    600 9px var(--font-jetbrains),
+    monospace;
+  fill: var(--muted);
+}
+.trace .oktxt {
+  font:
+    700 9px var(--font-dm-sans),
+    sans-serif;
+  fill: var(--local);
+  letter-spacing: 0.4px;
+}
+
+/* the travelling packet, coloured by what it carries */
+.trace .packet {
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+.trace .packet.on {
+  opacity: 1;
+}
+.trace .packet rect {
+  stroke-width: 1.4;
+}
+.trace .packet text {
+  font:
+    700 9px var(--font-jetbrains),
+    monospace;
+}
+.trace .packet[data-kind="img"] rect {
+  fill: var(--danger-bg);
+  stroke: var(--danger);
+}
+.trace .packet[data-kind="img"] text {
+  fill: var(--danger);
+}
+.trace .packet[data-kind="txt"] rect,
+.trace .packet[data-kind="res"] rect {
+  fill: var(--local-bg);
+  stroke: var(--local);
+}
+.trace .packet[data-kind="txt"] text,
+.trace .packet[data-kind="res"] text {
+  fill: var(--local);
+}
+.trace .packet[data-kind="wish"] rect {
+  fill: color-mix(in srgb, var(--rose) 16%, var(--white));
+  stroke: var(--rose);
+}
+.trace .packet[data-kind="wish"] text {
+  fill: var(--plum);
+}
+.trace .packet[data-kind="vid"] rect {
+  fill: var(--cloud-bg);
+  stroke: var(--cloud);
+}
+.trace .packet[data-kind="vid"] text {
+  fill: var(--cloud);
+}
+.trace .packet[data-kind="idx"] rect {
+  fill: var(--white);
+  stroke: var(--muted);
+}
+.trace .packet[data-kind="idx"] text {
+  fill: var(--muted);
+}
+
+/* the refusal */
+.trace .barrier {
+  stroke: var(--danger);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0.3;
+  transition: opacity 0.2s;
+}
+.trace .barrier.fire {
+  opacity: 1;
+}
+.trace .btxt {
+  font:
+    700 9px var(--font-dm-sans),
+    sans-serif;
+  fill: var(--danger);
+  letter-spacing: 0.4px;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+.trace .btxt.fire {
+  opacity: 1;
+}
+
+/* Gemini Nano working locally */
+.trace .pulse {
+  fill: none;
+  stroke: var(--local);
+  stroke-width: 2;
+  opacity: 0;
+}
+} /* @layer components */

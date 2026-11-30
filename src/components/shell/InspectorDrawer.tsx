@@ -33,7 +33,7 @@ function Section({ icon, title, right, children }: { icon: ReactNode; title: str
     <section className="border-b border-border px-5 py-4">
       <div className="mb-3 flex items-center gap-2">
         <span className="text-muted-foreground [&_svg]:size-4">{icon}</span>
-        <h3 className="text-[13.5px] font-semibold">{title}</h3>
+        <h3 className="font-display text-[15px] font-semibold">{title}</h3>
         <div className="ml-auto">{right}</div>
       </div>
       {children}
@@ -56,10 +56,24 @@ export function InspectorDrawer() {
   const r = last?.result;
 
   return (
-    <aside className="flex w-[380px] shrink-0 flex-col overflow-y-auto border-l border-border bg-surface" aria-label="Privacy and Routing Inspector">
-      <div className="flex items-center justify-between border-b border-border px-5 py-3">
-        <span className="text-[14px] font-semibold">Privacy &amp; Routing Inspector</span>
-        <span className="text-[11.5px] text-muted-foreground">{last ? "Last request" : "Next request"}</span>
+    <>
+      {/*
+        No backdrop on purpose. This panel is open by DEFAULT (inspectorOpen
+        starts true in the store), so a modal scrim would dim the app and
+        swallow clicks for anyone below xl before they had touched anything.
+        It is a panel, not a dialog: it floats over the right edge with a close
+        button, and docks as a column from xl up.
+      */}
+      <aside
+        aria-label="Privacy and Routing Inspector"
+        className="fixed inset-y-0 right-0 z-50 flex w-[380px] max-w-[90vw] flex-col overflow-y-auto border-l border-border bg-surface shadow-card xl:sticky xl:top-0 xl:z-auto xl:h-dvh xl:max-w-none xl:shrink-0 xl:shadow-none"
+      >
+      <div className="flex items-center gap-2 border-b border-border px-5 py-3">
+        <span className="font-display text-[17px] font-semibold">Privacy &amp; Routing</span>
+        <span className="ml-auto text-[11.5px] text-muted-foreground">{last ? "Last request" : "Next request"}</span>
+        <Button variant="ghost" size="icon" aria-label="Close inspector" onClick={() => h.setInspectorOpen(false)}>
+          <X />
+        </Button>
       </div>
 
       {/* 0. Privacy of the last request */}
@@ -236,7 +250,8 @@ export function InspectorDrawer() {
 
       {/* 5. Demo controls */}
       {demoControlsEnabled && <DemoControls />}
-    </aside>
+      </aside>
+    </>
   );
 }
 
@@ -244,7 +259,7 @@ function DemoControls() {
   const h = useHybrid();
   const live = h.backend !== "mock";
   return (
-    <section className="m-4 rounded-md border border-dashed border-border bg-background px-4 py-3">
+    <section className="m-4 rounded-[9px] border border-dashed border-border bg-background px-4 py-3">
       <div className="mb-3 flex items-center gap-2 text-[12.5px] font-semibold text-muted-foreground">
         <FlaskConical className="size-3.5" /> Demo controls
       </div>

@@ -57,7 +57,7 @@ export function PublishBar({
         {session.length === 0 ? (
           <p className="text-muted-foreground">No sarees indexed in this browser yet.</p>
         ) : (
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="divide-y divide-border rounded-[9px] border border-border">
             {session.map((e) => (
               <li key={e.id} className="flex items-center gap-2 px-3 py-1.5">
                 <span className="font-mono text-[12px]">{e.id}</span>
@@ -87,7 +87,7 @@ export function PublishBar({
           {busy ? <Loader2 className="animate-spin" /> : <Download />} Download index.json
         </Button>
         {clips && (
-          <div className="rounded-md bg-muted px-3 py-2 text-[12.5px]">
+          <div className="rounded-[9px] bg-muted px-3 py-2 text-[12.5px]">
             <p className="font-medium">To publish:</p>
             <ol className="list-decimal space-y-0.5 pl-5">
               <li>

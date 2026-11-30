@@ -14,7 +14,7 @@ export const REMOTE_CONFIG_DEFAULTS: RemoteConfigValues = {
   ai_deep_task_mode: "prefer_in_cloud",
   ai_max_on_device_chars: 6000,
   cloud_requires_consent: true,
-  // Pudavai Match (Design V3.1 §8). Starting values; tune on real clips.
+  // Heirloom Finder (Design V3.1 §8). Starting values; tune on real clips.
   pudavai_colour_tau: 14,
   pudavai_top_k: 5,
   pudavai_allow_cloud_words: false,

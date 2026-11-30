@@ -27,14 +27,14 @@ export function ConsentDialog() {
   if (!req) return null;
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[#1f1b16]/40 p-6">
-      <div role="dialog" aria-modal="true" aria-labelledby="consent-title" className="w-full max-w-[560px] rounded-lg border border-border bg-surface shadow-[0_12px_40px_rgba(31,27,22,0.18)]">
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-overlay p-6">
+      <div role="dialog" aria-modal="true" aria-labelledby="consent-title" className="w-full max-w-[560px] rounded-card border border-border bg-surface shadow-card">
         <div className="flex items-start gap-3 border-b border-border px-6 py-4">
-          <div className="grid size-9 shrink-0 place-items-center rounded-md bg-cloud-soft text-cloud">
+          <div className="grid size-9 shrink-0 place-items-center rounded-[9px] bg-cloud-soft text-cloud-ink">
             <Cloud className="size-5" />
           </div>
           <div>
-            <h2 id="consent-title" className="text-[16px] font-semibold">
+            <h2 id="consent-title" className="font-display text-[19px] font-semibold">
               Use Cloud Gemini for “{req.purpose}”?
             </h2>
             <p className="mt-0.5 text-[13px] text-muted-foreground">{req.reason}</p>
@@ -58,7 +58,7 @@ export function ConsentDialog() {
           </div>
           <div>
             <p className="mb-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">Exactly what will be sent</p>
-            <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-md border border-border bg-muted px-3 py-2.5 font-mono text-[12px] leading-relaxed">
+            <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-[9px] border border-border bg-muted px-3 py-2.5 font-mono text-[11.5px] leading-relaxed">
               {req.preview}
             </pre>
           </div>

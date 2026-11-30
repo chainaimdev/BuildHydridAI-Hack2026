@@ -104,7 +104,7 @@ export function PhotoFramer({ onCropped }: { onCropped: (crop: CroppedImage, nam
 
   return (
     <div className="space-y-3">
-      <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-border bg-surface px-4 py-4 text-[13.5px] hover:bg-muted">
+      <label className="flex cursor-pointer items-center gap-3 rounded-card border border-dashed border-border bg-surface px-4 py-4 text-[13.5px] hover:bg-muted">
         <ImagePlus className="size-5 text-muted-foreground" />
         <span>
           <span className="font-medium">Add a photo of the saree</span>
@@ -123,8 +123,8 @@ export function PhotoFramer({ onCropped }: { onCropped: (crop: CroppedImage, nam
       {err && <p className="text-[13px] text-danger">{err}</p>}
 
       {video && !source && (
-        <div className="space-y-2 rounded-lg border border-border bg-surface p-3">
-          <video src={video.url} className="max-h-72 w-full rounded-md bg-black object-contain" muted controls={false} ref={(el) => { if (el && Math.abs(el.currentTime - video.sec) > 0.05) el.currentTime = video.sec; }} />
+        <div className="space-y-2 rounded-card border border-border bg-surface p-3">
+          <video src={video.url} className="max-h-72 w-full rounded-[9px] bg-black object-contain" muted controls={false} ref={(el) => { if (el && Math.abs(el.currentTime - video.sec) > 0.05) el.currentTime = video.sec; }} />
           <div className="flex items-center gap-3">
             <Film className="size-4 text-muted-foreground" />
             <input
@@ -164,7 +164,7 @@ export function PhotoFramer({ onCropped }: { onCropped: (crop: CroppedImage, nam
             onPointerUp={() => (drag.current = null)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img ref={imgRef} src={source.url} alt="Your saree photo" className="block max-h-[420px] max-w-full rounded-md" draggable={false} data-testid="framer-image" />
+            <img ref={imgRef} src={source.url} alt="Your saree photo" className="block max-h-[420px] max-w-full rounded-[9px]" draggable={false} data-testid="framer-image" />
             <div
               className="pointer-events-none absolute border-2 border-primary bg-primary/10 shadow-[0_0_0_9999px_rgba(31,27,22,0.35)]"
               style={{

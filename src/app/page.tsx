@@ -1,14 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Cpu, Cloud, WifiOff, Loader2, Lock } from "lucide-react";
+import { ArrowRight, Cloud, Cpu, Loader2, Lock, WifiOff } from "lucide-react";
 import { getServices } from "@/lib/firebase";
 import { missingFirebaseConfig } from "@/lib/firebase/app";
 import { appConfig } from "@/lib/config";
 import { useCurrentUser } from "@/lib/hooks";
 import { Button } from "@/components/ui/button";
+import { ThemeSwitch } from "@/components/shell/ThemeSwitch";
 import { WorkspaceShell } from "@/components/shell/WorkspaceShell";
 
+/**
+ * Sign-in. The reference design has no sign-in screen, so this is built from
+ * its vocabulary: Playfair headline, paper ground, one plum action.
+ *
+ * All of the behaviour is unchanged — anonymous sign-in through the auth
+ * service, the missing-config guard that names the absent env vars, and the
+ * single page that becomes the workspace once signed in (so a static host with
+ * no routing still works).
+ */
 export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,38 +28,44 @@ export default function LoginPage() {
   // than letting the first call fail somewhere the person will not see it.
   const missingConfig = appConfig.backend === "firebase" ? missingFirebaseConfig() : [];
 
-  // Single page: once signed in, the app renders here (works on static hosts with no routing).
   if (user) return <WorkspaceShell user={user} />;
+
+  const name = appConfig.appName.trim();
+  const cut = name.lastIndexOf(" ");
 
   return (
     <div className="grid min-h-full place-items-center px-6 py-12">
-      <div className="w-full max-w-[420px]">
-        <div className="mb-8 flex items-center gap-2.5">
-          <div className="grid size-8 place-items-center rounded-md bg-primary text-[14px] font-semibold text-primary-foreground">
-            {appConfig.appName.slice(0, 1)}
-          </div>
-          <span className="text-[17px] font-semibold tracking-tight">{appConfig.appName}</span>
+      <div className="w-full max-w-[460px]">
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <span className="font-display text-[27px] font-semibold tracking-[-0.6px]">
+            {cut > 0 ? name.slice(0, cut) : name}
+            {cut > 0 && <span className="text-accent"> {name.slice(cut + 1)}</span>}
+          </span>
+          <ThemeSwitch />
         </div>
 
-        <div className="rounded-lg border border-border bg-surface p-7">
-          <h1 className="text-[22px] font-semibold tracking-tight">Find the saree you remember. Your photo never leaves this device.</h1>
-          <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
+        <div className="rounded-card border border-border bg-surface p-7 shadow-card">
+          <p className="text-[10px] font-bold uppercase tracking-[1.8px] text-accent">Firebase AI Logic · hybrid inference</p>
+          <h1 className="mt-3 font-display text-[29px] font-semibold leading-[1.1] tracking-[-0.8px]">
+            Find the saree you remember. Your photo never leaves this device.
+          </h1>
+          <p className="mt-3 leading-[1.65] text-muted-foreground">
             Add a photo and what you remember. Gemini Nano turns them into a short wish on your laptop; sellers&apos; public videos are
             indexed by cloud Gemini; plain code matches the two.
           </p>
 
-          <ul className="mt-5 space-y-2.5 text-[13.5px]">
+          <ul className="mt-6 space-y-3 text-[13.5px]">
             <li className="flex items-center gap-2.5">
-              <Cpu className="size-4 text-local" /> Your photo and words: Gemini Nano on this device only
+              <Cpu className="size-4 shrink-0 text-local" /> Your photo and words: Gemini Nano on this device only
             </li>
             <li className="flex items-center gap-2.5">
-              <Cloud className="size-4 text-cloud" /> Cloud Gemini only for sellers&apos; public videos
+              <Cloud className="size-4 shrink-0 text-cloud" /> Cloud Gemini only for sellers&apos; public videos
             </li>
             <li className="flex items-center gap-2.5">
-              <Lock className="size-4 text-primary" /> The wish holds only fixed choices — no names, places or stories
+              <Lock className="size-4 shrink-0 text-accent" /> The wish holds only fixed choices — no names, places or stories
             </li>
             <li className="flex items-center gap-2.5">
-              <WifiOff className="size-4 text-muted-foreground" /> Search works offline and without Nano (manual chips)
+              <WifiOff className="size-4 shrink-0 text-muted-foreground" /> Search works offline and without Nano (manual chips)
             </li>
           </ul>
 
@@ -74,14 +90,15 @@ export default function LoginPage() {
             Continue anonymously
             {!busy && <ArrowRight />}
           </Button>
+
           {missingConfig.length > 0 && (
-            <p role="alert" className="mt-3 rounded-md bg-danger-soft px-3 py-2 text-[12.5px] leading-relaxed text-danger">
-              <span className="font-medium">Firebase is not configured.</span> Set {missingConfig.join(", ")} in{" "}
+            <p role="alert" className="mt-3 rounded-[9px] bg-danger-soft px-3 py-2 text-[12.5px] leading-relaxed text-danger">
+              <span className="font-semibold">Firebase is not configured.</span> Set {missingConfig.join(", ")} in{" "}
               <span className="font-mono">.env.local</span> and restart the dev server. The README has the full setup.
             </p>
           )}
           {error && (
-            <p role="alert" className="mt-3 rounded-md bg-danger-soft px-3 py-2 text-[12.5px] leading-relaxed text-danger">
+            <p role="alert" className="mt-3 rounded-[9px] bg-danger-soft px-3 py-2 text-[12.5px] leading-relaxed text-danger">
               {error}
             </p>
           )}

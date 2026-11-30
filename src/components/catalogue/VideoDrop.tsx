@@ -54,7 +54,7 @@ export function VideoDrop({
 
   return (
     <div className="space-y-3">
-      <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-border bg-surface px-4 py-4 text-[13.5px] hover:bg-muted">
+      <label className="flex cursor-pointer items-center gap-3 rounded-card border border-dashed border-border bg-surface px-4 py-4 text-[13.5px] hover:bg-muted">
         <FileVideo className="size-5 text-muted-foreground" />
         <span>
           <span className="font-medium">{video ? video.file.name : "Drop a seller video (MP4)"}</span>

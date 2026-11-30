@@ -33,6 +33,9 @@ export const WISH_INSTRUCTION = [
   `zari: ${ZARI.join(", ")}`,
   `occasion: ${OCCASIONS.join(", ")}`,
   "Give up to 3 colours, each with a role. Use 'unsure' when you cannot tell.",
+  "Prefer 'unsure' to a guess. Only describe what you can actually see in the picture.",
+  "Do not name a border or pallu colour that is not visible in the picture.",
+  "A zari border has a base colour AND metallic gold or silver thread: set zari to yes, give the border's base colour, and do not call it plain.",
   "Ignore people, places, dates and names. Answer with JSON only.",
 ].join("\n");
 
@@ -71,10 +74,32 @@ export const ATTACH_LAB_MAX_DELTA_E = 20;
 const ALL_FIELDS: WishField[] = ["colours", "fabric", "borderType", "motifs", "zari", "occasion"];
 
 /**
+ * Withdraws a border type the model contradicted itself on.
+ *
+ * A wish that says `zari: yes` and `borderType: plain` cannot be right: a zari
+ * border is not plain. Scoring a self-contradictory field costs a full miss on
+ * half the label weight, while "unsure" is skipped and costs nothing — so the
+ * honest answer is to admit the model does not know, not to pick a side.
+ *
+ * This only ever WITHDRAWS a value. It never invents one, and it never touches
+ * a field the model was consistent about.
+ */
+export function reconcileWish(core: WishCore): WishCore {
+  if (core.zari === "yes" && (core.borderType === "plain" || core.borderType === "none")) {
+    return { ...core, borderType: "unsure" };
+  }
+  if (core.zari === "no" && core.borderType === "zari") {
+    return { ...core, borderType: "unsure" };
+  }
+  return core;
+}
+
+/**
  * Builds the full wish: attaches a measured Lab to each named colour when the crop's
  * palette has a close match, and records provenance per field.
  */
-export function finaliseWish(core: WishCore, palette: PaletteColour[], by: Provenance): Wish {
+export function finaliseWish(input: WishCore, palette: PaletteColour[], by: Provenance): Wish {
+  const core = reconcileWish(input);
   let measuredAny = false;
   const colours = core.colours.map((c) => {
     const ref = nameToLab(c.name);

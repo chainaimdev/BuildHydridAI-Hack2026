@@ -19,6 +19,17 @@ import type { ColourRole } from "./vocabulary.ts";
 import { ciede2000, nameToLab } from "../vision/colour.ts";
 
 export const DEFAULT_WEIGHTS = { colour: 0.55, labels: 0.35, zari: 0.1 } as const;
+/**
+ * Relative weight of each colour role INSIDE the colour score.
+ *
+ * The body is most of the saree, so an accent she half-remembers (or that the
+ * on-device model guessed) should not cost as much as the main colour being
+ * right. Before this, the colour score was a plain mean: one excellent body
+ * match plus two wrong accents scored the same as three mediocre matches.
+ *
+ * A wish naming a single colour is unaffected — its weight divides out.
+ */
+export const DEFAULT_ROLE_WEIGHTS: Record<ColourRole, number> = { body: 0.6, border: 0.25, pallu: 0.15 };
 export const MIN_SHARE: Record<ColourRole, number> = { body: 0.18, border: 0.04, pallu: 0.04 };
 /** Below this best score the UI says "no good match". */
 export const NO_GOOD_MATCH_BELOW = 0.45;
@@ -27,6 +38,8 @@ export interface MatchOptions {
   tau: number;
   topK: number;
   weights?: { colour: number; labels: number; zari: number };
+  /** Overrides DEFAULT_ROLE_WEIGHTS; merged over it, so a partial set is fine. */
+  roleWeights?: Partial<Record<ColourRole, number>>;
 }
 
 export type ScoredField = "colours" | "fabric" | "borderType" | "motifs" | "zari";
@@ -92,12 +105,17 @@ export function scoreEntry(wish: Wish, entry: CatalogueEntry, opts: MatchOptions
   let den = 0;
 
   if (wish.colours.length) {
-    const sims = wish.colours.map((wc) => ({ wc, s: colourSimilarity(wc, entry, opts.tau) }));
-    const s = sims.reduce((a, x) => a + x.s.score, 0) / sims.length;
+    const rw = { ...DEFAULT_ROLE_WEIGHTS, ...opts.roleWeights };
+    const sims = wish.colours.map((wc) => ({ wc, s: colourSimilarity(wc, entry, opts.tau), w: rw[wc.role] ?? 0 }));
+    const totalW = sims.reduce((a, x) => a + x.w, 0);
+    // Weighted mean by role; falls back to a plain mean if every weight is zero.
+    const s = totalW > 0 ? sims.reduce((a, x) => a + x.w * x.s.score, 0) / totalW : sims.reduce((a, x) => a + x.s.score, 0) / sims.length;
     fields.push({
       field: "colours",
       score: r2(s),
-      detail: sims.map((x) => `${x.wc.role} ${x.wc.name}: ΔE ${Number.isFinite(x.s.deltaE) ? x.s.deltaE.toFixed(1) : "—"} (${x.s.via})`).join("; "),
+      detail: sims
+        .map((x) => `${x.wc.role} ${x.wc.name}: ΔE ${Number.isFinite(x.s.deltaE) ? x.s.deltaE.toFixed(1) : "—"} (${x.s.via}, weight ${x.w})`)
+        .join("; "),
     });
     num += w.colour * s;
     den += w.colour;

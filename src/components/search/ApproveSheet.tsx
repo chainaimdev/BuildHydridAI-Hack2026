@@ -14,6 +14,8 @@ export interface Mandates {
   cart: CartMandate;
   payment: PaymentMandate;
   verified: { intent: boolean; cart: boolean };
+  /** Wall-clock time to generate the keys, sign and verify, measured here. */
+  signedMs: number;
 }
 
 /** Step 5: she sees the item, price and her wish; approving signs test-mode mandates in this browser. */
@@ -34,6 +36,8 @@ export function ApproveSheet({
   const approve = async () => {
     setBusy(true);
     setErr(null);
+    // Measured, not claimed: the reference design asserted "< 50 ms" for this.
+    const started = performance.now();
     try {
       // Throwaway test keys, generated here and never stored or sent.
       const buyer = await generateTestKey("buyer (test)");
@@ -41,12 +45,8 @@ export function ApproveSheet({
       const intent = await buildIntentMandate(wish, buyer);
       const cart = await buildCartMandate({ entry, intent, seller, buyer });
       const payment = await buildPaymentMandate(cart);
-      onSigned({
-        intent,
-        cart,
-        payment,
-        verified: { intent: await verifyIntentMandate(intent), cart: await verifyCartMandate(cart, intent) },
-      });
+      const verified = { intent: await verifyIntentMandate(intent), cart: await verifyCartMandate(cart, intent) };
+      onSigned({ intent, cart, payment, verified, signedMs: Math.round(performance.now() - started) });
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Signing failed.");
     } finally {
@@ -95,9 +95,12 @@ export function ApproveSheet({
                 {mandates.verified.cart ? "verified" : "failed"}
               </Badge>
               <Badge tone="idle">Payment mandate shown, not sent</Badge>
+              <Badge tone="idle">
+                signed in <span className="font-mono">{mandates.signedMs} ms</span> · 0 B sent
+              </Badge>
             </div>
             {(["intent", "cart", "payment"] as const).map((k) => (
-              <details key={k} className="rounded-md border border-border bg-muted px-3 py-2">
+              <details key={k} className="rounded-[10px] border border-border bg-surface px-3 py-2">
                 <summary className="cursor-pointer text-[12.5px] font-medium capitalize">{k} mandate</summary>
                 <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono text-[11.5px] leading-relaxed">
                   {JSON.stringify(mandates[k], null, 2)}

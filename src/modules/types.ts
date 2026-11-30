@@ -14,7 +14,13 @@ export interface WorkspaceModule {
   /** Tab label. */
   label: string;
   icon: LucideIcon;
-  /** One line under the workspace title. */
+  /** Small kicker beside the tab label, e.g. "HYBRID AI". */
+  kicker?: string;
+  /** Small caps line above the view's headline. */
+  eyebrow?: string;
+  /** The view's own headline. "\n" becomes a line break. Falls back to `label`. */
+  headline?: string;
+  /** One paragraph under the headline. */
   description: string;
   /** Instruction sent with every prompt from this module (cloud and on-device). */
   systemInstruction: string;

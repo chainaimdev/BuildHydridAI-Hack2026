@@ -1,4 +1,4 @@
-# PROJECT_CONTEXT — Heirloom Finder (ground truth for future sessions)
+# PROJECT_CONTEXT — Wishwoven (formerly Heirloom Finder; ground truth for future sessions)
 
 Last updated: 30 Nov 2026 (night; final UI design below). Source design: *Pudavai Match — Design V3.1 (grounded in the HybridCart shell code)*,
 which updates *Design V3*.
@@ -58,7 +58,11 @@ Source: the user's final design file (index2-final.html). Only the UI changed; n
 - Voice: on-device only (`SpeechRecognition.available` + `processLocally`), no cloud fallback, and nothing touches
   the speech API until the mic is clicked (checking on page load crashed Playwright's headless shell).
 - Kept from the code where the design differed: 8 trace steps (the design's own arrays have 8, its labels said 7);
-  "not measured" for match and signing (the design's "< 20 ms" / "< 50 ms" are unmeasured); "Heirloom Finder".
+  "not measured" for match and signing (the design's "< 20 ms" / "< 50 ms" are unmeasured).
+- Name: renamed "Heirloom Finder" -> "Wishwoven" (1 Dec 2026; "Finder" dropped). Every screen reads appConfig.appName, so the
+  visible name is NEXT_PUBLIC_APP_NAME (.env.local / .env.production.local override the code default in config.ts).
+  Kept on purpose, invisible to users: npm package "heirloom-finder", theme storage key "heirloom.theme" (renaming it
+  resets saved themes), "[Heirloom]" console prefixes and comments in backend files.
 - Known effect: console stills saved in this browser are published by the Admin tab with a `still:` clip path and
   no video (thumbnails fall back to the palette). Filtering them out of publish is a later change.
 

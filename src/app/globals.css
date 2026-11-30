@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* =============================================================================
-   Heirloom Finder — theme system.
+   Wishwoven — theme system.
 
    Thirteen palettes, chosen by html[data-theme]. The boot script in app/layout.tsx
    sets the attribute before first paint; src/lib/theme.ts remembers the choice

@@ -2,7 +2,7 @@
  * App-wide configuration. Every value is driven by a NEXT_PUBLIC_* env flag
  * with a safe default, so behaviour changes without editing code.
  *
- * NEXT_PUBLIC_APP_NAME            Title shown in the top bar / login     (default "Heirloom Finder")
+ * NEXT_PUBLIC_APP_NAME            Title shown in the top bar / login     (default "Wishwoven")
  * NEXT_PUBLIC_DEFAULT_THEME       Palette a first-time visitor sees      (default "rose")
  *                                 One of rose | jade | indigo | terracotta | midnight |
  *                                 marigold | rani | vermillion | aubergine | peacock |
@@ -21,7 +21,7 @@
  * NEXT_PUBLIC_MOCK_CLOUD_MS       mean cloud latency, test double        (default 900)
  * NEXT_PUBLIC_MOCK_DOWNLOAD_MS    simulated Nano download duration       (default 6000)
  *
- * Heirloom Finder (Design V3.1 §8):
+ * Wishwoven (Design V3.1 §8):
  * NEXT_PUBLIC_MAX_FRAMES_TO_NANO  frames sent per on-device call         (default 1)
  * NEXT_PUBLIC_CROP_MAX_PX         longest side of the cropped photo      (default 768)
  * NEXT_PUBLIC_FRAME_STEP_SEC      seconds between sampled video frames   (default 1)
@@ -75,7 +75,7 @@ function numAllowingZero(v: string | undefined, fallback: number): number {
 export type AIBackend = "mock" | "firebase";
 
 export const appConfig = {
-  appName: process.env.NEXT_PUBLIC_APP_NAME || "Heirloom Finder",
+  appName: process.env.NEXT_PUBLIC_APP_NAME || "Wishwoven",
   backend: (process.env.NEXT_PUBLIC_AI_BACKEND === "mock" ? "mock" : "firebase") as AIBackend,
   demoControls: process.env.NEXT_PUBLIC_DEMO_CONTROLS !== "false",
   /**

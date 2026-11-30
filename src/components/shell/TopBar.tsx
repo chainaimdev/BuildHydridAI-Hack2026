@@ -11,7 +11,7 @@ import { howItWorksModule } from "@/modules/how-it-works";
 import { cn } from "@/lib/utils";
 import type { CloudConsent } from "@/lib/hybrid/types";
 
-/** "Heirloom Finder" -> brand mark with the last word in the accent colour. */
+/** App name -> brand mark; a multi-word name gets its last word in the accent colour ("Wishwoven" is one word). */
 function BrandMark() {
   const name = appConfig.appName.trim();
   const cut = name.lastIndexOf(" ");

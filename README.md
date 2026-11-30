@@ -12,7 +12,7 @@ Built for **#BuildHybridAI 2026**, on the Web (Chrome on desktop).
 | | |
 |---|---|
 | **Live demo** | https://buildhybridai-2026-53599.web.app |
-| **Demo video** (3 min) | `<YOUTUBE LINK>` |
+| **Demo video** (3 min) | `https://youtu.be/Y5WRdAjLqEI ` |
 | **Testing** | No accounts, no credentials, no payment. [Test it](#test-it) below. |
 | **Language** | English throughout — the interface, the on-device model and the cloud model |
 | **License** | Apache-2.0 — see [LICENSE](LICENSE) |

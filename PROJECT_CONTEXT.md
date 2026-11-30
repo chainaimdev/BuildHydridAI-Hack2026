@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT — Heirloom Finder (ground truth for future sessions)
 
-Last updated: 29 Nov 2026 (evening). Source design: *Pudavai Match — Design V3.1 (grounded in the HybridCart shell code)*,
+Last updated: 30 Nov 2026 (night; final UI design below). Source design: *Pudavai Match — Design V3.1 (grounded in the HybridCart shell code)*,
 which updates *Design V3*.
 
 ## What this is
@@ -41,8 +41,26 @@ The original shell at `...\hybridcart hari-hackathon ui\hybrid-ai-shell` is unto
 - Calls: `compile-wish.ts` (A), `build-index.ts` (B). Adapter: `src/lib/firebase/ai.firebase.ts` (models cached per
   mode|cloudModel|schema; firebase@13 Parts need a `type` tag, which the SDK strips before sending).
 - Catalogue: `public/catalogue/index.json` (published, empty) + IndexedDB session entries (`catalogue-store.ts`).
-- Tabs: `src/modules/{saree-search,catalogue-index,how-it-works}.tsx`, registered in `registry.ts`.
+- Tabs: `src/modules/{web-experience,catalogue-index,saree-search,how-it-works}.tsx`, registered in `registry.ts`
+  in that order (Web experience is the landing tab). Web experience parts: `src/components/stage/`, `src/lib/stage/`.
 - Module UI state survives tab switches via `useModuleState` in the store.
+
+## Final UI design (30 Nov 2026, branch `feat/final-ui-design`)
+Source: the user's final design file (index2-final.html). Only the UI changed; no backend file was edited.
+- 13 palettes (was 5): `src/lib/theme.ts` + one block each in `globals.css`. The 5 old palettes were identical
+  to the design's; the 8 new ones inherit the status colours (--local/--cloud/--danger) from rose.
+- Tabs: Web experience · Admin (was "Seller"; module id unchanged) · Buyer · How it works. Help in the top bar
+  opens How it works. The design's Phone experience tab was dropped by the user.
+- Web experience: her chat (words → wish by code, labelled; "Read it with Nano" = real call A via `ask()` with the
+  Buyer tab's module id), his console (stills measured locally, saved with `saveSessionEntries`, source
+  `on_device_provisional`), and a bridge whose byte meters sum the session call log. Its Play/Prev/Next replays
+  `trace-steps.ts` and is labelled as a replay.
+- Voice: on-device only (`SpeechRecognition.available` + `processLocally`), no cloud fallback, and nothing touches
+  the speech API until the mic is clicked (checking on page load crashed Playwright's headless shell).
+- Kept from the code where the design differed: 8 trace steps (the design's own arrays have 8, its labels said 7);
+  "not measured" for match and signing (the design's "< 20 ms" / "< 50 ms" are unmeasured); "Heirloom Finder".
+- Known effect: console stills saved in this browser are published by the Admin tab with a `still:` clip path and
+  no video (thumbnails fall back to the palette). Filtering them out of publish is a later change.
 
 ## Verified facts (with source)
 - firebase 13.4.0 ChromeAdapter: on-device inline types `image/jpeg`, `image/png` only; `promptOptions` passed to

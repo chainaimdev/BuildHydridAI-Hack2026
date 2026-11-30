@@ -10,7 +10,7 @@ Find the saree you remember from a private photo and a few words.
 Plain code matches the two, opens each seller clip at its best second, and her approval becomes a signed
 **test-mode** mandate. Her photo never leaves the device.
 
-Tabs: **Find a saree · Add a catalogue · How it works.** Desktop Chrome only (Gemini Nano is not in phone browsers).
+Tabs: **Web experience · Admin · Buyer · How it works.** The app opens on Web experience. Desktop Chrome only (Gemini Nano is not in phone browsers).
 
 ## Reused code (disclosure)
 
@@ -58,7 +58,7 @@ First time only for `npm run e2e`: `npx playwright install chromium`.
 4. With `NEXT_PUBLIC_APPCHECK_DEBUG=true`, copy the debug token from the browser console into
    Firebase console → App Check → Manage debug tokens (localhost only).
 5. Desktop **Chrome 139+**: enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart Chrome.
-   Then open the Find tab and click **Download model** (it must be a click; the first download can take minutes).
+   Then open the Buyer tab and click **Download model** (it must be a click; the first download can take minutes).
 
 ## The two AI calls
 
@@ -128,7 +128,7 @@ that browser uses it at once. To publish for everyone: **Download index.json** �
 
 | Piece | Status |
 |---|---|
-| Router rules, gate, schemas, validator, matcher, colour, frames/crop, mandates, three tabs | Real, tested |
+| Router rules, gate, schemas, validator, matcher, colour, frames/crop, mandates, four tabs | Real, tested |
 | AI adapter (`ai.firebase.ts`) with parts and schemas | Real, and run against the live project: on-device wish (Gemini Nano 4, `inferenceSource = on_device`, 0 B sent) and cloud indexing (`gemini-3.5-flash-lite`, `in_cloud`, App Check verified) |
 | Test double (`ai.ts`) | Fixed wish / index, used only by `npm run e2e`; unreachable unless `NEXT_PUBLIC_AI_BACKEND=mock` is set explicitly, and every result is labelled "Mock output" |
 | Mandates | Test mode: throwaway ECDSA P-256 keys generated in the browser; nothing is sent or charged |

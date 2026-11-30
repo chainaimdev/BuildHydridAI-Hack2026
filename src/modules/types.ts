@@ -24,6 +24,11 @@ export interface WorkspaceModule {
   description: string;
   /** Small status pill shown to the right of the intro, e.g. "Live trace · 8 steps". */
   pill?: string;
+  /**
+   * "intro" (default): the headline-and-pill intro above the panel.
+   * "stage": the compact full-width header of the Web experience tab.
+   */
+  layout?: "intro" | "stage";
   /** Instruction sent with every prompt from this module (cloud and on-device). */
   systemInstruction: string;
   /** The module's UI (multi-step flows live here). */

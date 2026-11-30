@@ -45,8 +45,21 @@ export function Workspace() {
 
       {/* key: re-mounts on tab change so the arrive animation replays. */}
       <div key={mod.id} className="animate-arrive pb-16 pt-8">
-        {/* The design's .intro: headline left, the module's status pill right,
-            bottom-aligned, wrapping under the text on narrow screens. */}
+        {mod.layout === "stage" ? (
+          // Stage views: the design's compact .st-head, styled by the .stg rules in globals.css.
+          <div className="stg">
+            <div className="st-head">
+              <div>
+                {mod.eyebrow && <p className="text-[10px] font-bold uppercase tracking-[1.8px] text-accent">{mod.eyebrow}</p>}
+                <h1 className="heading whitespace-pre-line">{mod.headline ?? mod.label}</h1>
+                <p className="sub text-muted-foreground">{mod.description}</p>
+              </div>
+              {mod.pill && <Pill>{mod.pill}</Pill>}
+            </div>
+          </div>
+        ) : (
+        /* The design's .intro: headline left, the module's status pill right,
+           bottom-aligned, wrapping under the text on narrow screens. */
         <div className="mb-[26px] flex flex-wrap items-end justify-between gap-5">
           <div className="max-w-[640px]">
             {mod.eyebrow && (
@@ -59,6 +72,7 @@ export function Workspace() {
           </div>
           {mod.pill && <Pill>{mod.pill}</Pill>}
         </div>
+        )}
         <Panel />
       </div>
     </main>

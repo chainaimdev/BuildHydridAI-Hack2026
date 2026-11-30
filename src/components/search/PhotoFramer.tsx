@@ -13,8 +13,18 @@ type Source = { url: string; w: number; h: number; name: string; fromVideo: bool
  * Step 1: she adds a photo (or picks one frame from a short video) and drags a
  * frame over the saree. Everything happens in this browser; the crop is handed
  * to the parent, which only ever gives it to the on-device model.
+ *
+ * `initialFile` (optional) opens a photo the parent already has: one dropped onto
+ * the Web experience chat, or its sample photo. Without it, as in the Buyer tab,
+ * the framer behaves exactly as before. Re-mount it (a new `key`) for a new file.
  */
-export function PhotoFramer({ onCropped }: { onCropped: (crop: CroppedImage, name: string) => void }) {
+export function PhotoFramer({
+  onCropped,
+  initialFile,
+}: {
+  onCropped: (crop: CroppedImage, name: string) => void;
+  initialFile?: File;
+}) {
   const [source, setSource] = useState<Source | null>(null);
   const [video, setVideo] = useState<{ el: HTMLVideoElement; url: string; sec: number; name: string } | null>(null);
   const [rect, setRect] = useState<Rect | null>(null);
@@ -61,6 +71,15 @@ export function PhotoFramer({ onCropped }: { onCropped: (crop: CroppedImage, nam
       setBusy(false);
     }
   };
+
+  // Open the parent's file once, after mount. Deferred so no state is set
+  // synchronously inside the effect; the parent re-keys the framer for a new file.
+  useEffect(() => {
+    if (!initialFile) return;
+    const t = setTimeout(() => void onFile(initialFile), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialFile]);
 
   const useFrame = async () => {
     if (!video) return;

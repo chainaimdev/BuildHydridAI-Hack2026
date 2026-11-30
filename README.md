@@ -1,140 +1,188 @@
-# Wishwoven — #BuildHybridAI 2026
+# Heirloom Finder
 
-**Live demo: https://buildhybridai-2026-53599.web.app** — desktop Chrome 139+ with the Prompt API flag
-(see Firebase setup below). Without the on-device model the search still completes using manual chips,
-and no photo ever leaves the device either way.
+**Find the saree you remember, from a photo you never have to share.**
 
-Find the saree you remember from a private photo and a few words.
-**Gemini Nano on her laptop** turns the photo and words into a short *wish* made only of fixed choices.
-**Cloud Gemini via Firebase AI Logic** indexes sellers' *public* videos (which saree appears at which second).
-Plain code matches the two, opens each seller clip at its best second, and her approval becomes a signed
-**test-mode** mandate. Her photo never leaves the device.
+A shopper points at a saree in her own photograph and says a few words about it. Gemini Nano, running in her
+Chrome, turns the photo and the words into a short *wish* built only from fixed list values. Cloud Gemini
+indexes sellers' public videos into a catalogue with timestamps. Plain code matches the two and opens each
+seller's clip at the second the saree is clearest. Her photo never leaves her laptop.
 
-Tabs: **Web experience · Admin · Buyer · How it works.** The app opens on Web experience. Desktop Chrome only (Gemini Nano is not in phone browsers).
+Built for **#BuildHybridAI 2026**. Live demo: **https://buildhybridai-2026-53599.web.app**
+(desktop Chrome 139+ with the Prompt API flag). Without the on-device model the search still finishes using
+manual chips, and no photo leaves the device either way.
 
-## Reused code (disclosure)
+Tabs, in the order they open: **How it works · Add a catalogue · Find a saree.**
 
-Built on the team's **HybridCart AI shell** (`hybrid-ai-shell` v1.1 + the v1.2 setup fixes): the router, consent
-dialog, App Check setup, Firebase AI Logic adapter, Inspector, top bar and static export are reused. The shell's
-shopping tabs (`shop-request`, `spec-compare`, `profile`, `src/lib/shop`, `components/shop`) have been deleted.
-Everything under `src/lib/pudavai`, `src/lib/vision`, `src/lib/mandate`, the three
-new modules and their components is new. The colour maths, frames, matcher and mandate code were written fresh
-for this repo (the earlier "Pudavai zip" was not available).
+## What makes it different
 
-## Run
+- **Her photo cannot reach the cloud, and that is checked twice.** `src/lib/firebase/router.ts` pins anything
+  marked `private_image` to `ONLY_ON_DEVICE` before the toggle, the consent setting or Remote Config get a
+  say. Then `src/lib/pudavai/gate.ts` refuses any cloud-capable request that carries an image at all. The
+  router is tested across all 1,728 combinations of toggle, task, Nano state, network, consent, input size
+  and config.
+- **Her story cannot ride along in the wish.** The wish and every catalogue entry are built only from the
+  lists in `src/lib/pudavai/vocabulary.ts`: 30 colour names, 5 fabrics, 7 border types, 8 motifs, 3 zari
+  values, 5 occasions. There is no free-text field anywhere in the schema, so a name, a place or a date has
+  nowhere to sit.
+- **The "on device" badge is the SDK's own word.** It comes from `response.inferenceSource`, never from the
+  mode that was asked for. If the SDK ever fell back, the screen would say so.
+- **Colour matching is maths, not a model.** CIEDE2000 in `src/lib/vision/colour.ts`, following Sharma, Wu and
+  Dalal (2005), tested against their 34 published pairs to within 5e-5.
+- **The awkward number is published too.** On-device latency is a median of 46.4 seconds over five runs on the
+  dev machine. That is a usability problem and it is written down rather than tuned away.
 
-Needs **Node 24.12 or newer** (`@firebase/*` requires it; `npm install` fails on older Node)
-and **desktop Chrome** for the on-device model.
+## Architecture Diagram
 
-```powershell
-npm install
-Copy-Item .env.example .env.local    # then fill in the Firebase section (see below)
-npm run dev                          # http://localhost:3000
+The app has two sides that meet in the middle. The seller side sends a public video to the cloud to be
+indexed; the buyer side reads a private photo on her own device, and neither side can borrow the other's
+route. The seller side runs first, because a search needs a catalogue to score against. Every call on both
+sides goes through one function, `ask()` in `src/state/hybrid-store.tsx`, so the router, the gate, the byte
+counter and the history treat them the same way. The matching in the middle uses no model at all: plain
+colour maths on her device decides which saree she meant.
+
+```mermaid
+flowchart LR
+    subgraph BUYER["BUYER SIDE — Find a saree"]
+        direction LR
+        B1["<b>6. Her private photo</b><br/>and a few words"]
+        B2["<b>7. Cropped in the browser</b><br/>JPEG, 768 px"]
+        B3["<b>8. Router: private_image</b><br/>pinned ONLY_ON_DEVICE<br/>gate blocks any cloud route"]
+        B4["<b>9. Gemini Nano in Chrome</b><br/>wish schema, 0 bytes sent"]
+        B5["<b>10. The wish</b><br/>fixed values, she confirms"]
+        B1 --> B2 --> B3 --> B4 --> B5
+    end
+
+    subgraph SELLER["SELLER SIDE — Add a catalogue"]
+        direction LR
+        S1["<b>1. Public seller clip</b><br/>MP4, up to 18 MB"]
+        S2["<b>2. Router: public_video</b><br/>pinned ONLY_IN_CLOUD"]
+        S3["<b>3. Cloud Gemini</b><br/>Firebase AI Logic, App Check<br/>index schema"]
+        S4["<b>4. Palette measured here</b><br/>frame at bestSec, CIELAB<br/>no model"]
+        S5["<b>5. Published catalogue</b><br/>catalogue/index.json"]
+        S1 --> S2 --> S3 --> S4 --> S5
+    end
+
+    subgraph BOTH["BOTH SIDES MEET — on her device"]
+        direction LR
+        M1["<b>11. Matcher, plain code</b><br/>CIEDE2000, no model"]
+        M2["<b>12. Ranked sarees</b><br/>clip opens at bestSec"]
+        M3["<b>13. Signed mandate</b><br/>test mode, nothing charged"]
+        M1 --> M2 --> M3
+    end
+
+    RUNS[("Firestore run history<br/>private runs: purpose only")]
+
+    S5 --> M1
+    B5 --> M1
+    M3 -.-> RUNS
+
+    style SELLER fill:#f6f1e7,stroke:#b9a77c
+    style BUYER fill:#eef2fa,stroke:#8aa2c8
+    style BOTH fill:#eaf6ee,stroke:#7fb894
+    style RUNS fill:#f3f3f3,stroke:#aaaaaa
 ```
-
-The app runs on real Firebase AI Logic by default. Without the Firebase web config in `.env.local`
-the sign-in screen names the environment variables that are missing and refuses to continue — there is
-no mock fallback in the shipped app. The one exception is `npm run e2e`, which forces a deterministic
-test double so the network test needs no Firebase project and no Gemini Nano.
-
-| Script | What it does |
-|---|---|
-| `npm run dev` | Dev server |
-| `npm run check` | Typecheck + lint + unit tests |
-| `npm test` | Unit tests (`node:test`): router, gate, schemas, leak eval, colour, matcher, mandates, shell tests |
-| `npm run e2e` | Playwright network test: builds with the mock backend and serves on port 3100 |
-| `npm run build` / `npm start` | Production server |
-| `npm run export` | Static site in `out/` for Firebase Hosting (works on Windows and Unix shells) |
-
-First time only for `npm run e2e`: `npx playwright install chromium`.
-
-## Firebase setup (required, manual, in the Firebase console)
-
-1. Create a Firebase project and a web app; enable **Firebase AI Logic** (Gemini Developer API).
-2. Enable **App Check** with a **reCAPTCHA Enterprise** site key. The key is required even with the debug token:
-   without it App Check is not initialised at all.
-3. Fill `.env.local` with the web config and the site key, then restart `npm run dev`
-   (`NEXT_PUBLIC_AI_BACKEND` is already `firebase`; set it to `mock` only for `npm run e2e`).
-4. With `NEXT_PUBLIC_APPCHECK_DEBUG=true`, copy the debug token from the browser console into
-   Firebase console → App Check → Manage debug tokens (localhost only).
-5. Desktop **Chrome 139+**: enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart Chrome.
-   Then open the Buyer tab and click **Download model** (it must be a click; the first download can take minutes).
 
 ## The two AI calls
 
 | | Call A — compile the wish | Call B — index a seller video |
 |---|---|---|
-| Module | `src/modules/saree-search.tsx` | `src/modules/catalogue-index.tsx` |
-| `ask()` input | instruction + her words + cropped JPEG; `dataClass: private_image`; schema `wish` | instruction + MP4; `dataClass: public_video`; schema `index` |
-| Router | `ONLY_ON_DEVICE`, whatever the toggle or consent | `ONLY_IN_CLOUD` |
-| Adapter | `generateContent(parts)`; `onDeviceParams.promptOptions.responseConstraint` = wish schema | `generateContent(parts)`; `inCloudParams.generationConfig.responseSchema` = index schema |
+| Built in | `src/lib/pudavai/compile-wish.ts` | `src/lib/pudavai/build-index.ts` |
+| Sent | instruction, her words, cropped JPEG | instruction, the MP4 |
+| Data class | `private_image` | `public_video` |
+| Route | `ONLY_ON_DEVICE`, whatever the toggle or consent | `ONLY_IN_CLOUD` |
+| Schema held by | `promptOptions.responseConstraint` on device | `generationConfig.responseSchema` in the cloud |
 | Network | none | HTTPS to Firebase AI Logic with the App Check token |
-| No local model | router blocks `nano_unavailable`; manual chips, no AI call | not affected |
-| Offline | works | router blocks `cloud_offline`; the loaded index still works |
-
-Both calls go through the shell's `ask()` → `decideRoute()` → gate → `AIService.generate()`, so the Inspector, the
-history and the stamps work for them unchanged. The stamp shows the SDK's `response.inferenceSource`, not the mode asked.
+| No local model | manual chips, no AI call at all | not affected |
+| Offline | works | blocked; the catalogue already loaded still works |
 
 ## Privacy rules, each with a test
 
 | Rule | Where | Test |
 |---|---|---|
-| A private image only reaches a model created with `ONLY_ON_DEVICE` | `router.ts` (`deviceOnlyClass`) | `tests/router.test.ts` — all 1,728 combinations |
-| Any cloud-capable request with an image, or non-text from the search tab, is refused | `src/lib/pudavai/gate.ts`, called in `ask()` | `tests/gate.test.ts` |
-| The wish has no free-text field | `wish-schema.ts` (schema + strict validator) | `tests/wish-schema.test.ts`, `tests/leak.test.ts` |
-| The stamp shows `inferenceSource` from the response | `components/common/Stamp.tsx` | e2e checks `data-source` |
-| With no local model the search completes and sends no image | `saree-search.tsx` manual path | `tests/e2e/no-image-leaves.spec.ts` |
+| A private image only ever reaches a model created with `ONLY_ON_DEVICE` | `router.ts` `deviceOnlyClass()` | `tests/router.test.ts`, 1,728 combinations |
+| A cloud-capable request with an image, or anything but text from the search tab, is refused | `gate.ts`, called inside `ask()` | `tests/gate.test.ts` |
+| The wish has no free-text field | `wish-schema.ts`, schema plus a strict validator | `tests/wish-schema.test.ts`, `tests/leak.test.ts` over 20 stories |
+| With no local model the search still finishes and sends no image | `saree-search.tsx` manual path | `tests/e2e/no-image-leaves.spec.ts` |
 
-Private requests are written to the run history as their purpose only (no text, not even redacted).
-Her words go to the cloud only if Remote Config `pudavai_allow_cloud_words` is true (default false), and then
-only with consent, redacted, and never with the photo.
+Her words go to the cloud only if Remote Config `pudavai_allow_cloud_words` is true, which it is not by
+default, and then only with consent, redacted, and never together with the photo.
 
 ## Matching
 
-`src/lib/pudavai/matcher.ts`: weighted mean over the fields she set (colour 0.55, labels 0.35, zari 0.10, renormalised;
-"unsure" is skipped). Colour score = `exp(-ΔE00 / tau)` against the entry's palette measured on the frame at `bestSec`
-(a palette colour counts for the body at ≥ 18 % coverage, for border/pallu at ≥ 4 %). "No good match" below 45 %.
-These are starting values to tune on real clips. CIEDE2000 is checked against the 34 published Sharma et al. pairs.
+`src/lib/pudavai/matcher.ts` scores only the fields she actually set, so `unsure` costs nothing. Inside the
+colour score the roles are weighted by how much of the saree they are: body 0.6, border 0.25, pallu 0.15. A
+measured palette colour counts for the body at 18 percent coverage or more, and for a border or pallu at 4
+percent. Below a best score of 45 percent the screen says there is no good match instead of guessing.
 
-## Publishing the catalogue
+The centre-crop fraction used to measure a palette is 0.8, and that number was chosen by measurement, not
+taste: tighter and the zari borders at the edges of a saree laid flat are cropped away, so a gold border
+cannot be matched at all; looser and the cloth underneath becomes a colour of its own. Full working in
+`eval/results.md`.
 
-**Provenance of the published catalogue:** the four sarees currently published were filmed by us as sample
-footage standing in for real sellers' clips, and the seller names are marked "(demo seller)" for that reason.
-No real weaver's video or business name is used. The indexing path they went through is the real one —
-cloud Gemini via Firebase AI Logic, `ONLY_IN_CLOUD`, App Check verified.
+## Run it
 
+Needs **Node 24.12 or newer** and desktop Chrome for the on-device model.
 
-The operator indexes a clip on **Add a catalogue**, checks the labels and saves (IndexedDB, this browser). Search in
-that browser uses it at once. To publish for everyone: **Download index.json** → replace
-`public/catalogue/index.json`, copy the listed clips to `public/catalogue/clips/`, then `npm run export` and
-`firebase deploy --only hosting` (`firebase.json` serves `out/`). Inline video is limited to 18 MB by default
-(`NEXT_PUBLIC_MAX_VIDEO_MB`; Firebase's total request limit is 20 MB).
+```powershell
+npm install
+Copy-Item .env.example .env.local    # then fill in the Firebase section
+npm run dev                          # http://localhost:3000
+```
 
-## Flags
-
-| Flag | Where | Default |
-|---|---|---|
-| `NEXT_PUBLIC_APP_NAME` | `.env` | Wishwoven |
-| `NEXT_PUBLIC_AI_BACKEND` | `.env` | `firebase`; `mock` is the e2e test double only |
-| `NEXT_PUBLIC_MAX_FRAMES_TO_NANO` | `.env` | 1 |
-| `NEXT_PUBLIC_CROP_MAX_PX` | `.env` | 768 |
-| `NEXT_PUBLIC_FRAME_STEP_SEC` | `.env` | 1 |
-| `NEXT_PUBLIC_TEST_MODE_MANDATE` | `.env` | always true in this build |
-| `NEXT_PUBLIC_MAX_VIDEO_MB` | `.env` | 18 |
-| `ai_cloud_model` | Remote Config | `gemini-3.5-flash-lite` |
-| `pudavai_colour_tau` / `pudavai_top_k` / `pudavai_allow_cloud_words` | Remote Config | 14 / 5 / false |
-
-## Status — what is real vs placeholder
-
-| Piece | Status |
+| Script | What it does |
 |---|---|
-| Router rules, gate, schemas, validator, matcher, colour, frames/crop, mandates, four tabs | Real, tested |
-| AI adapter (`ai.firebase.ts`) with parts and schemas | Real, and run against the live project: on-device wish (Gemini Nano 4, `inferenceSource = on_device`, 0 B sent) and cloud indexing (`gemini-3.5-flash-lite`, `in_cloud`, App Check verified) |
-| Test double (`ai.ts`) | Fixed wish / index, used only by `npm run e2e`; unreachable unless `NEXT_PUBLIC_AI_BACKEND=mock` is set explicitly, and every result is labelled "Mock output" |
-| Mandates | Test mode: throwaway ECDSA P-256 keys generated in the browser; nothing is sent or charged |
-| Auth, Firestore run store, Remote Config | Real. Anonymous Auth; run history in Firestore at `users/{uid}/runs` with an offline cache and owner-scoped `firestore.rules` (deployed); Remote Config with the compiled-in defaults as fallback |
-| Evaluation numbers (accuracy, top-1/3, latency) | See `eval/results.md` — not yet measured |
+| `npm run check` | Typecheck, lint and the unit tests |
+| `npm test` | `node:test`: router, gate, schemas, leak, redaction, colour, matcher, match quality, mandates |
+| `npm run e2e` | Playwright: proves no image bytes leave during a search |
+| `npm run export` | Static build into `out/` for Firebase Hosting |
+
+The app uses real Firebase AI Logic by default. Without the web config in `.env.local` the sign-in screen
+names the missing variables and stops; there is no mock fallback in the shipped app. The one exception is
+`npm run e2e`, which forces a deterministic test double so the network test needs no Firebase project and no
+Gemini Nano.
+
+Firebase setup is manual and done once: a project with a web app, Firebase AI Logic on the Gemini Developer
+API, App Check with a reCAPTCHA Enterprise site key, Anonymous Auth, and
+`chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` enabled in Chrome 139+. The model download has
+to start from a click.
+
+## What is real, and what is measured
+
+| Piece | State |
+|---|---|
+| Router, gate, schemas, validators, matcher, colour, frames and crop, mandates, three tabs | Real and tested |
+| Firebase AI Logic adapter | Real, run against the live project: on-device wish with `inferenceSource = on_device` and 0 bytes sent, cloud indexing with App Check verified |
+| Auth, Firestore run history, Remote Config | Real. Anonymous Auth, runs at `users/{uid}/runs` behind owner-scoped rules, Remote Config with compiled-in defaults as the fallback |
+| Mandates | Test mode only. Throwaway ECDSA P-256 keys made in the browser, nothing sent or charged |
+| Published catalogue | 4 sarees from 3 clips. The footage is ours, standing in for real sellers, and the names say "(demo seller)" |
+| Ranking quality | Measured on 13 cases against the published palettes: top-1 9 of 9, mean score of the correct saree 80 percent, worst score for a saree that is not in the catalogue 37 percent |
+| On-device latency | Measured and not good: median 46,435 ms over 5 runs. Cause not yet found |
+| Wish accuracy, top-1 and top-3 against labelled photos | Not yet measured. Needs 10 reference photos and expert labels |
+
+Everything above is in `eval/results.md`, with the method next to each number.
+
+## Reused code
+
+Built on the team's **HybridCart AI shell** (`hybrid-ai-shell` v1.1 plus the v1.2 setup fixes). Reused from it:
+the router, the consent dialog, the App Check setup, the Firebase AI Logic adapter, the Inspector, the top bar
+and the static export. Its shopping tabs were deleted. Everything under `src/lib/pudavai`, `src/lib/vision`
+and `src/lib/mandate`, and the three tabs and their components, is new for this entry. The colour maths,
+frame handling, matcher and mandate code were written fresh here.
+
+Claude (Anthropic) was used to write, test and document the code, under review, and every change was run
+before it was released.
+
+## Built with
+
+| Where | What |
+|---|---|
+| App | Next.js 16.4.6, React 19.3, TypeScript 5, Tailwind CSS 4.3.3 |
+| AI | `firebase` 13.4.0 — Firebase AI Logic hybrid inference, Gemini Nano on device, `gemini-3.5-flash-lite` in cloud |
+| Firebase | Anonymous Auth, Firestore, Remote Config, App Check with reCAPTCHA Enterprise, Hosting |
+| UI | Radix primitives, `lucide-react`, `geist`, `class-variance-authority` |
+| Signing | WebCrypto ECDSA P-256 over canonical JSON |
+| Tests | `node:test`, Playwright |
 
 ## License
 
-Apache-2.0 — see `LICENSE`.
+Apache-2.0 — see [LICENSE](LICENSE).

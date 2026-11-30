@@ -1,5 +1,9 @@
 # Pudavai Match — #BuildHybridAI 2026
 
+**Live demo: https://buildhybridai-2026-53599.web.app** — desktop Chrome 139+ with the Prompt API flag
+(see Firebase setup below). Without the on-device model the search still completes using manual chips,
+and no photo ever leaves the device either way.
+
 Find the saree you remember from a private photo and a few words.
 **Gemini Nano on her laptop** turns the photo and words into a short *wish* made only of fixed choices.
 **Cloud Gemini via Firebase AI Logic** indexes sellers' *public* videos (which saree appears at which second).
@@ -93,6 +97,12 @@ only with consent, redacted, and never with the photo.
 These are starting values to tune on real clips. CIEDE2000 is checked against the 34 published Sharma et al. pairs.
 
 ## Publishing the catalogue
+
+**Provenance of the published catalogue:** the four sarees currently published were filmed by us as sample
+footage standing in for real sellers' clips, and the seller names are marked "(demo seller)" for that reason.
+No real weaver's video or business name is used. The indexing path they went through is the real one —
+cloud Gemini via Firebase AI Logic, `ONLY_IN_CLOUD`, App Check verified.
+
 
 The operator indexes a clip on **Add a catalogue**, checks the labels and saves (IndexedDB, this browser). Search in
 that browser uses it at once. To publish for everyone: **Download index.json** → replace

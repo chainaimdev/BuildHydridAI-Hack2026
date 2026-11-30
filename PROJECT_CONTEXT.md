@@ -11,12 +11,12 @@ Git repo: `https://github.com/chainaimdev/BuildHydridAI-Hack2026` (branch `main`
 The original shell at `...\hybridcart hari-hackathon ui\hybrid-ai-shell` is untouched.
 
 ## Status (29 Nov 2026, 11:30 IST)
-- Node 24.22.3 (Firebase packages need >= 24.12.0). `npm run check`: typecheck + lint clean, 94/94 tests pass.
+- Node 24.22.3 (Firebase packages need >= 24.12.0). `npm run check`: typecheck + lint clean, 86/86 tests pass.
 - Code for Design V3.1 is in place (I0–I2). Remaining: live Firebase (I3), real data and measurements (I4),
   deploy, video and Devpost text (I5). Submission target Mon 30 Nov 22:00 IST; hard deadline Tue 1 Dec 03:30 IST.
 - Live Firebase project exists and the first real calls have been made (see "Live Firebase" below).
   R1 in progress on branch `feat/real-firebase`: real Auth, Firestore run history and Remote Config are in,
-  `npm run check` passes (94/94). The mock backend is still present as a fallback and is removed last.
+  `npm run check` passes (86/86). The mock backend is still present as a fallback and is removed last.
 - The two npm "install-scripts" warnings (`@firebase/util`, `protobufjs`) are left unapproved on purpose:
   `@firebase/util` only acts when `FIREBASE_WEBAPP_CONFIG` is set (App Hosting auto-init; we pass config
   ourselves), and `protobufjs` only prints a version-scheme warning.

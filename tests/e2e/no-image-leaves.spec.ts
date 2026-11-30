@@ -58,8 +58,8 @@ async function signIn(page: Page) {
 
 /** Operator indexes the fixture clip (call B, mock cloud) and saves it to this browser. */
 async function indexFixtureClip(page: Page) {
-  await page.getByRole("tab", { name: /Seller/ }).click();
-  // The catalogue is the landing view of the Seller tab; the indexing flow opens from it.
+  await page.getByRole("tab", { name: /Admin/ }).click();
+  // The catalogue is the landing view of the Admin tab; the indexing flow opens from it.
   await page.getByRole("button", { name: /Index a clip/ }).click();
   await page.getByTestId("video-input").setInputFiles({
     name: "seller-clip.mp4",

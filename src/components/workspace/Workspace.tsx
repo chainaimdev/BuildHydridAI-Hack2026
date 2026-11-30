@@ -3,6 +3,7 @@
 import { useHybrid } from "@/state/hybrid-store";
 import { MODULES, getModule } from "@/modules/registry";
 import { cn } from "@/lib/utils";
+import { Pill } from "@/components/ui/primitives";
 
 /**
  * The tab bar and the active view's intro.
@@ -44,14 +45,19 @@ export function Workspace() {
 
       {/* key: re-mounts on tab change so the arrive animation replays. */}
       <div key={mod.id} className="animate-arrive pb-16 pt-8">
-        <div className="mb-7 max-w-[640px]">
-          {mod.eyebrow && (
-            <p className="text-[10px] font-bold uppercase tracking-[1.8px] text-accent">{mod.eyebrow}</p>
-          )}
-          <h1 className="mt-3 whitespace-pre-line font-display text-[clamp(28px,3.6vw,44px)] font-semibold leading-[1.08] tracking-[-1px]">
-            {mod.headline ?? mod.label}
-          </h1>
-          <p className="mt-3 leading-[1.65] text-muted-foreground">{mod.description}</p>
+        {/* The design's .intro: headline left, the module's status pill right,
+            bottom-aligned, wrapping under the text on narrow screens. */}
+        <div className="mb-[26px] flex flex-wrap items-end justify-between gap-5">
+          <div className="max-w-[640px]">
+            {mod.eyebrow && (
+              <p className="text-[10px] font-bold uppercase tracking-[1.8px] text-accent">{mod.eyebrow}</p>
+            )}
+            <h1 className="mt-3 whitespace-pre-line font-display text-[clamp(28px,3.6vw,44px)] font-semibold leading-[1.08] tracking-[-1px]">
+              {mod.headline ?? mod.label}
+            </h1>
+            <p className="mt-3 max-w-[620px] leading-[1.65] text-muted-foreground">{mod.description}</p>
+          </div>
+          {mod.pill && <Pill>{mod.pill}</Pill>}
         </div>
         <Panel />
       </div>

@@ -28,7 +28,7 @@ export function MatchList({ ranking, onChoose }: { ranking: Ranking; onChoose: (
   if (ranking.results.length === 0)
     return (
       <div data-testid="no-match" className="flex items-center gap-3 px-5 py-8 text-[13px] text-muted-foreground">
-        <SearchX className="size-5 shrink-0" /> The catalogue is empty. Index a seller video in the Seller tab, or publish an index.json.
+        <SearchX className="size-5 shrink-0" /> The catalogue is empty. Index a seller video in the Admin tab, or publish an index.json.
       </div>
     );
 

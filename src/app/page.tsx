@@ -36,7 +36,9 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-full place-items-center px-6 py-12">
       <div className="w-full max-w-[460px]">
-        <div className="mb-8 flex items-center justify-between gap-4">
+        {/* Stacked: with thirteen palettes the switch is wider than this
+            460px column, so it gets its own row under the brand. */}
+        <div className="mb-8 flex flex-col items-start gap-3">
           <span className="font-display text-[27px] font-semibold tracking-[-0.6px]">
             {cut > 0 ? name.slice(0, cut) : name}
             {cut > 0 && <span className="text-accent"> {name.slice(cut + 1)}</span>}

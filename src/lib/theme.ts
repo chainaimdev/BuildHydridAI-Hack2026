@@ -17,8 +17,22 @@
 import { appConfig } from "@/lib/config";
 import { safeStorage } from "@/lib/storage";
 
-/** Every palette app/globals.css defines, in picker order. */
-export const THEMES = ["rose", "jade", "indigo", "terracotta", "midnight"] as const;
+/** Every palette app/globals.css defines, in picker order (thirteen). */
+export const THEMES = [
+  "rose",
+  "jade",
+  "indigo",
+  "terracotta",
+  "midnight",
+  "marigold",
+  "rani",
+  "vermillion",
+  "aubergine",
+  "peacock",
+  "parrot",
+  "bottlegreen",
+  "nilam",
+] as const;
 export type ThemeId = (typeof THEMES)[number];
 
 export const THEME_LABEL: Record<ThemeId, string> = {
@@ -27,6 +41,14 @@ export const THEME_LABEL: Record<ThemeId, string> = {
   indigo: "Indigo",
   terracotta: "Terracotta",
   midnight: "Midnight",
+  marigold: "Marigold mandapam",
+  rani: "Rani pink & gold",
+  vermillion: "Vermillion festival",
+  aubergine: "Aubergine & zari",
+  peacock: "Peacock & gold",
+  parrot: "Kanchi parrot",
+  bottlegreen: "Bottle green & rani",
+  nilam: "Nilam & gold",
 };
 
 export const THEME_STORAGE_KEY = "heirloom.theme";

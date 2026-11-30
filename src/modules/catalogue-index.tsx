@@ -30,9 +30,22 @@ import { PublishBar } from "@/components/catalogue/PublishBar";
 import { SellerKpis } from "@/components/catalogue/SellerKpis";
 import { CatalogueTable } from "@/components/catalogue/CatalogueTable";
 import { appConfig } from "@/lib/config";
+import { cn } from "@/lib/utils";
 
 export const CATALOGUE_MODULE_ID = "catalogue-index";
 const PURPOSE = "Index seller video (cloud)";
+
+/** The two menu entries that have something behind them. The design's
+ *  "Buyer requests" and "Messages" are left out: nothing backs them. */
+type AdminSection = "overview" | "catalogue";
+const SECTION_ID: Record<AdminSection, string> = { overview: "admin-overview", catalogue: "admin-catalogue" };
+
+function jumpTo(section: AdminSection) {
+  const el = document.getElementById(SECTION_ID[section]);
+  if (!el) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+}
 
 interface CatalogueState {
   video: DroppedVideo | null;
@@ -69,7 +82,10 @@ function CatalogueIndexPanel() {
   });
   // Whether the indexing flow is showing. Its own key, so saving (which resets
   // the draft state to INITIAL) does not fold the panel away mid-session.
-  const [ui, setUi] = useModuleState<{ indexerOpen: boolean }>("catalogue-ui", { indexerOpen: false });
+  const [ui, setUi] = useModuleState<{ indexerOpen: boolean; section: AdminSection }>("catalogue-ui", {
+    indexerOpen: false,
+    section: "overview",
+  });
   const [session, setSession] = useState<CatalogueEntry[]>([]);
   const [published, setPublished] = useState<CatalogueEntry[]>([]);
   const [stage, setStage] = useState<"idle" | "reading" | "measuring" | "saving">("idle");
@@ -204,6 +220,35 @@ function CatalogueIndexPanel() {
                 <span className="text-[10px] text-muted-foreground">Operator view</span>
               </span>
             </div>
+
+            <nav aria-label="Admin sections" className="-mx-1 border-t border-border pt-2.5">
+              {(
+                [
+                  { id: "overview", label: "Overview", tail: "›" },
+                  { id: "catalogue", label: "All catalogue", tail: String(all.length) },
+                ] as const
+              ).map((item) => {
+                const on = (ui.section ?? "overview") === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={on ? "true" : undefined}
+                    onClick={() => {
+                      setUi({ section: item.id });
+                      jumpTo(item.id);
+                    }}
+                    className={cn(
+                      "flex w-full items-center justify-between rounded-[9px] px-2.5 py-2.5 text-left text-[12px] transition-colors",
+                      on ? "bg-accent-soft font-bold text-primary" : "text-muted-foreground hover:bg-subtle-hover hover:text-foreground",
+                    )}
+                  >
+                    {item.label}
+                    <span className={cn("tabular-nums", on ? "text-primary" : "text-muted-foreground")}>{item.tail}</span>
+                  </button>
+                );
+              })}
+            </nav>
             <p className="text-[11.5px] leading-[1.5] text-muted-foreground">
               Clips here are public. They are the only thing in this app that crosses to the cloud.
             </p>
@@ -213,9 +258,11 @@ function CatalogueIndexPanel() {
       </aside>
 
       <div className="min-w-0">
-        <SellerKpis entries={all} />
+        <div id="admin-overview" className="scroll-mt-4">
+          <SellerKpis entries={all} />
+        </div>
 
-        <Card className="overflow-hidden">
+        <Card id="admin-catalogue" className="scroll-mt-4 overflow-hidden">
           <CardHeader>
             <div>
               <CardTitle>All catalogue</CardTitle>
@@ -309,10 +356,11 @@ function CatalogueIndexPanel() {
 
 export const catalogueIndexModule: WorkspaceModule = {
   id: CATALOGUE_MODULE_ID,
-  label: "Seller",
+  label: "Admin",
   kicker: "CATALOG",
   icon: Store,
   eyebrow: "Seller studio",
+  pill: "Public clips only",
   headline: "Your catalogue, thoughtfully\nat work for you.",
   description:
     "Drop a clip. The cloud model reads it once into searchable entries — colours, craft, motifs and the second each saree looks best at. Every shopper's device then matches against it locally.",

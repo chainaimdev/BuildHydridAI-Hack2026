@@ -57,12 +57,6 @@ function HowItWorksPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-end">
-        <span className="rounded-full border border-border bg-surface px-3.5 py-2.5 text-[12px] text-muted-foreground">
-          Live trace · {TRACE_STEPS.length} steps
-        </span>
-      </div>
-
       <div className="grid items-start gap-[18px] xl:grid-cols-[minmax(0,1.62fr)_minmax(280px,0.95fr)]">
         <TraceStage step={step} onStep={(n) => setTrace({ step: n })} />
         <TraceReadout step={step} />
@@ -202,6 +196,9 @@ export const howItWorksModule: WorkspaceModule = {
   headline: "Two AI calls.\nOnly one of them leaves.",
   description:
     "The buyer's photo is pinned to her own laptop by the data class, before consent is even asked. The seller's public clip is the only thing that ever reaches the cloud. Watch it happen, step by step.",
+  // Counted from the trace itself, so the label can never disagree with the
+  // steps (the final design's "7 steps" did: its own arrays hold 8).
+  pill: `Live trace · ${TRACE_STEPS.length} steps`,
   systemInstruction: "",
   Panel: HowItWorksPanel,
 };

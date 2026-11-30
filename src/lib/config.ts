@@ -2,13 +2,15 @@
  * App-wide configuration. Every value is driven by a NEXT_PUBLIC_* env flag
  * with a safe default, so behaviour changes without editing code.
  *
- * NEXT_PUBLIC_APP_NAME            Title shown in the top bar / login     (default "HeirLoom Finder")
+ * NEXT_PUBLIC_APP_NAME            Title shown in the top bar / login     (default "Heirloom Finder")
  * NEXT_PUBLIC_DEFAULT_THEME       Palette a first-time visitor sees      (default "rose")
- *                                 One of rose | jade | indigo | terracotta | midnight.
+ *                                 One of rose | jade | indigo | terracotta | midnight |
+ *                                 marigold | rani | vermillion | aubergine | peacock |
+ *                                 parrot | bottlegreen | nilam.
  *                                 An unknown value falls back to rose; the visitor's own
  *                                 choice is remembered and wins over this.
  * NEXT_PUBLIC_THEMES              Comma-separated palettes the picker offers
- *                                 (default: all five, in that order). The default theme is
+ *                                 (default: all thirteen, in that order). The default theme is
  *                                 always included even if left out of the list.
  * NEXT_PUBLIC_AI_BACKEND          "firebase" | "mock"                    (default "firebase")
  *                                 "mock" is a deterministic test double with no network, used
@@ -73,7 +75,7 @@ function numAllowingZero(v: string | undefined, fallback: number): number {
 export type AIBackend = "mock" | "firebase";
 
 export const appConfig = {
-  appName: process.env.NEXT_PUBLIC_APP_NAME || "HeirLoom Finder",
+  appName: process.env.NEXT_PUBLIC_APP_NAME || "Heirloom Finder",
   backend: (process.env.NEXT_PUBLIC_AI_BACKEND === "mock" ? "mock" : "firebase") as AIBackend,
   demoControls: process.env.NEXT_PUBLIC_DEMO_CONTROLS !== "false",
   /**

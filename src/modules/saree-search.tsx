@@ -29,6 +29,7 @@ import { listSessionEntries, loadPublishedIndex } from "@/lib/pudavai/catalogue-
 import { measurePalette, nearestColourName } from "@/lib/vision/colour";
 import { shrinkJpeg, type CroppedImage } from "@/lib/vision/crop";
 import { Card } from "@/components/ui/primitives";
+import { appConfig } from "@/lib/config";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { RunNotice } from "@/components/common/RunStatus";
@@ -304,7 +305,7 @@ function SareeSearchPanel() {
             <div className="flex items-center gap-2.5">
               <span className="grid size-[34px] place-items-center rounded-[11px] bg-accent/20 text-[17px] text-accent">✳</span>
               <span>
-                <b className="block text-[12px]">Your guide</b>
+                <b className="block text-[12px]">{appConfig.appName} guide</b>
                 <small className="block text-[10px] text-muted-foreground">Runs on this device</small>
               </span>
             </div>
@@ -458,6 +459,7 @@ export const sareeSearchModule: WorkspaceModule = {
   kicker: "DISCOVERY",
   icon: Search,
   eyebrow: "Buyer discovery",
+  pill: "Your photo stays on this device",
   headline: "Find the piece you\nhave in mind.",
   description:
     "Add a photo of the saree you remember, and a line of English if you want. The reading happens on your own laptop; the ranking is plain code over the catalogue already on it.",

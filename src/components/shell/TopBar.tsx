@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Badge, Dot, Segmented } from "@/components/ui/primitives";
 import { ThemeSwitch } from "@/components/shell/ThemeSwitch";
 import { engineView } from "./engine";
+import { howItWorksModule } from "@/modules/how-it-works";
 import { cn } from "@/lib/utils";
 import type { CloudConsent } from "@/lib/hybrid/types";
 
-/** "HeirLoom Finder" -> brand mark with the last word in the accent colour. */
+/** "Heirloom Finder" -> brand mark with the last word in the accent colour. */
 function BrandMark() {
   const name = appConfig.appName.trim();
   const cut = name.lastIndexOf(" ");
@@ -51,7 +52,7 @@ export function TopBar({ historyOpen, onToggleHistory }: { historyOpen: boolean;
           )}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4 gap-y-1.5">
           <ThemeSwitch className="hidden sm:flex" />
 
           <Button variant={historyOpen ? "subtle" : "outline"} size="sm" onClick={onToggleHistory} aria-pressed={historyOpen}>
@@ -72,6 +73,17 @@ export function TopBar({ historyOpen, onToggleHistory }: { historyOpen: boolean;
           >
             {h.inspectorOpen ? <PanelRightClose /> : <PanelRight />}
             <span className="hidden lg:inline">Inspector</span>
+          </Button>
+
+          {/* The design's "Help". A real control, not decoration: it opens the
+              explainer tab, which is this app's help. */}
+          <Button
+            variant="ghost"
+            size="sm"
+            title="How it works — what runs where, and what leaves this device"
+            onClick={() => h.setModuleId(howItWorksModule.id)}
+          >
+            Help
           </Button>
 
           <div className="mx-0.5 h-5 w-px bg-border" />

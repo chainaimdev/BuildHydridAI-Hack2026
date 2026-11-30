@@ -22,6 +22,8 @@ export interface WorkspaceModule {
   headline?: string;
   /** One paragraph under the headline. */
   description: string;
+  /** Small status pill shown to the right of the intro, e.g. "Live trace · 8 steps". */
+  pill?: string;
   /** Instruction sent with every prompt from this module (cloud and on-device). */
   systemInstruction: string;
   /** The module's UI (multi-step flows live here). */

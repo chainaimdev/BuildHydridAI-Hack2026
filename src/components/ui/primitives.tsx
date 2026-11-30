@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * Shared presentational primitives.
  *
  * Every colour here is a theme token from app/globals.css, never a literal:
- * the five palettes include a dark one (Midnight), where a baked-in light hex
+ * the thirteen palettes include a dark one (Midnight), where a baked-in light hex
  * stays stubbornly light. The *-ink and *-border tokens exist for exactly the
  * places that used to hold hexes — soft status backgrounds needing readable
  * text and a hairline edge in both light and dark palettes.
@@ -17,6 +17,21 @@ import { cn } from "@/lib/utils";
  * The exported API is unchanged, which is why re-skinning did not touch the
  * call sites in the modules and feature components.
  */
+
+/* ---------- Pill ----------
+   The quiet rounded label beside a view's intro ("Live trace · 8 steps").
+   Informational only — never a control. */
+export function Pill({ className, ...p }: React.HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center whitespace-nowrap rounded-full border border-border bg-surface px-[15px] py-2.5 text-[12px] text-muted-foreground",
+        className,
+      )}
+      {...p}
+    />
+  );
+}
 
 /* ---------- Card ---------- */
 export function Card({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {

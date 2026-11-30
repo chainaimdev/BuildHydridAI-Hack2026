@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /* =============================================================================
-   HeirLoom Finder — theme system.
+   Heirloom Finder — theme system.
 
-   Five palettes, chosen by html[data-theme]. The boot script in app/layout.tsx
+   Thirteen palettes, chosen by html[data-theme]. The boot script in app/layout.tsx
    sets the attribute before first paint; src/lib/theme.ts remembers the choice
    and is the single list of theme ids.
 
@@ -33,6 +33,30 @@ html[data-theme="rose"] {
   --danger: #bd4f3f;
   --danger-bg: #fbeeeb;
   --shadow: 0 18px 55px #38252a12;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #f6dfe6;
+  --sw2: #eec0cf;
+  --sc: #ffffff;
+  --sl: #e8c3d0;
+  --si: #241b23;
+  --sm: #81747e;
+  --sa: #693b5b;
+  --sa2: #bd9050;
+  --bz: #3a2232;
+  --j1: #693b5b;
+  --j2: #cc6c82;
+  --j3: #bd9050;
+  --j4: #241b23;
+
+  /* Status aliases: one declaration serves every palette, because
+     --local/--cloud/--danger are themed above. */
+  --sg: var(--local);
+  --sgb: var(--local-bg);
+  --sy: var(--cloud);
+  --syb: var(--cloud-bg);
+  --sr: var(--danger);
+  --srb: var(--danger-bg);
   color-scheme: light;
 }
 
@@ -52,6 +76,21 @@ html[data-theme="jade"] {
   --danger: #b8483c;
   --danger-bg: #f9eae7;
   --shadow: 0 20px 55px #174c3d18;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #cfe9dc;
+  --sw2: #a9d6c2;
+  --sc: #fbfffd;
+  --sl: #a5d2c0;
+  --si: #163a34;
+  --sm: #2f6b58;
+  --sa: #176b5d;
+  --sa2: #c29342;
+  --bz: #163a34;
+  --j1: #176b5d;
+  --j2: #38a88c;
+  --j3: #c29342;
+  --j4: #163a34;
   color-scheme: light;
 }
 
@@ -71,6 +110,21 @@ html[data-theme="indigo"] {
   --danger: #b54c42;
   --danger-bg: #f9eae8;
   --shadow: 0 20px 55px #31347718;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #d3d5f2;
+  --sw2: #b3b6e6;
+  --sc: #ffffff;
+  --sl: #b0b3e2;
+  --si: #222544;
+  --sm: #4d4e9a;
+  --sa: #4d4e9a;
+  --sa2: #c3954d;
+  --bz: #222544;
+  --j1: #4d4e9a;
+  --j2: #8584df;
+  --j3: #c3954d;
+  --j4: #222544;
   color-scheme: light;
 }
 
@@ -90,6 +144,21 @@ html[data-theme="terracotta"] {
   --danger: #b2422c;
   --danger-bg: #fae9e4;
   --shadow: 0 20px 55px #793f2b18;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #f7d9c6;
+  --sw2: #efb795;
+  --sc: #fffdfa;
+  --sl: #e9b494;
+  --si: #482b23;
+  --sm: #974d36;
+  --sa: #974d36;
+  --sa2: #b88739;
+  --bz: #482b23;
+  --j1: #974d36;
+  --j2: #d77b58;
+  --j3: #b88739;
+  --j4: #482b23;
   color-scheme: light;
 }
 
@@ -109,7 +178,261 @@ html[data-theme="midnight"] {
   --danger: #ef8171;
   --danger-bg: #36211f;
   --shadow: 0 20px 55px #05040b70;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #2a2738;
+  --sw2: #3a3650;
+  --sc: #242331;
+  --sl: #44405a;
+  --si: #f5f0f4;
+  --sm: #b0a8bb;
+  --sa: #e2b968;
+  --sa2: #e38cb5;
+  --bz: #0f0e16;
+  --j1: #a879ca;
+  --j2: #e38cb5;
+  --j3: #e2b968;
+  --j4: #393747;
   color-scheme: dark;
+}
+
+/* ---- Eight further palettes, from the final UI design ---------------------
+   Each sets only the 9 base colours it changes plus its stage palette. The
+   status colours (--local / --cloud / --danger and their -bg) are deliberately
+   NOT redeclared: they inherit from the rose block above, so "ran on this
+   device" and "crossed to the cloud" keep one meaning in all thirteen
+   palettes. All eight are light, hence color-scheme: light. */
+
+/* ---- Marigold mandapam ---- */
+html[data-theme="marigold"] {
+  --ink: #3b2608;
+  --muted: #796430;
+  --paper: #fdf6e6;
+  --white: #fffdf8;
+  --line: #f0e2c4;
+  --plum: #8a5a14;
+  --rose: #d4860e;
+  --gold: #c8871f;
+  --shadow: 0 18px 55px #6b4a101f;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #fbd77e;
+  --sw2: #f3c247;
+  --sc: #fffdf5;
+  --sl: #e0b55a;
+  --si: #3b2608;
+  --sm: #7a5610;
+  --sa: #d4860e;
+  --sa2: #e9430c;
+  --bz: #4a3310;
+  --j1: #e8a94a;
+  --j2: #c8871f;
+  --j3: #e9430c;
+  --j4: #732c37;
+  color-scheme: light;
+}
+
+/* ---- Rani pink & gold ---- */
+html[data-theme="rani"] {
+  --ink: #4a0d28;
+  --muted: #874f66;
+  --paper: #fdf0f5;
+  --white: #fffcfd;
+  --line: #f6dde8;
+  --plum: #9e2a59;
+  --rose: #d6136f;
+  --gold: #c8871f;
+  --shadow: 0 18px 55px #6b103a1f;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #fcc4d8;
+  --sw2: #f895b8;
+  --sc: #fffafc;
+  --sl: #f08fb0;
+  --si: #4a0d28;
+  --sm: #9e2a59;
+  --sa: #d6136f;
+  --sa2: #e8a94a;
+  --bz: #4a0d28;
+  --j1: #d6136f;
+  --j2: #e8a94a;
+  --j3: #9b2b57;
+  --j4: #570915;
+  color-scheme: light;
+}
+
+/* ---- Vermillion festival ---- */
+html[data-theme="vermillion"] {
+  --ink: #4a1606;
+  --muted: #855b49;
+  --paper: #fdf2ea;
+  --white: #fffbf7;
+  --line: #f6ddc9;
+  --plum: #99401a;
+  --rose: #e9430c;
+  --gold: #c8871f;
+  --shadow: 0 18px 55px #7a2a101f;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #fcc9a2;
+  --sw2: #f8a56f;
+  --sc: #fffbf5;
+  --sl: #eda06d;
+  --si: #4a1606;
+  --sm: #99401a;
+  --sa: #e9430c;
+  --sa2: #c8871f;
+  --bz: #4a1606;
+  --j1: #e9430c;
+  --j2: #f4883a;
+  --j3: #c8871f;
+  --j4: #570915;
+  color-scheme: light;
+}
+
+/* ---- Aubergine & zari ---- */
+html[data-theme="aubergine"] {
+  --ink: #3a0f23;
+  --muted: #7a5365;
+  --paper: #faeef4;
+  --white: #fffafc;
+  --line: #f0dae6;
+  --plum: #9b2b57;
+  --rose: #c4568c;
+  --gold: #e8a94a;
+  --shadow: 0 18px 55px #5a17301f;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #eec7dc;
+  --sw2: #dfa3c4;
+  --sc: #fffafc;
+  --sl: #d79cbb;
+  --si: #3a0f23;
+  --sm: #8a2f5c;
+  --sa: #9b2b57;
+  --sa2: #e8a94a;
+  --bz: #3a0f23;
+  --j1: #732c37;
+  --j2: #9b2b57;
+  --j3: #e8a94a;
+  --j4: #331017;
+  color-scheme: light;
+}
+
+/* ---- Peacock & gold ---- */
+html[data-theme="peacock"] {
+  --ink: #0b3a46;
+  --muted: #4a6b76;
+  --paper: #edf7fa;
+  --white: #f9fdfe;
+  --line: #d4e9ef;
+  --plum: #0e7490;
+  --rose: #2fa3bd;
+  --gold: #e8a94a;
+  --shadow: 0 18px 55px #0d46541f;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #bde2ea;
+  --sw2: #92ccda;
+  --sc: #f8fdfe;
+  --sl: #8bc4d4;
+  --si: #0b3a46;
+  --sm: #2f6b7c;
+  --sa: #0e7490;
+  --sa2: #e8a94a;
+  --bz: #0b3a46;
+  --j1: #4564b0;
+  --j2: #0e7490;
+  --j3: #e8a94a;
+  --j4: #13306b;
+  color-scheme: light;
+}
+
+/* ---- Kanchi parrot ---- */
+html[data-theme="parrot"] {
+  --ink: #2c3a06;
+  --muted: #5d6d32;
+  --paper: #f6faea;
+  --white: #fdfff5;
+  --line: #e4eecb;
+  --plum: #54700f;
+  --rose: #6b9b10;
+  --gold: #c8871f;
+  --shadow: 0 18px 55px #3c4e0a1f;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #ddefa2;
+  --sw2: #c6e46d;
+  --sc: #fdfff5;
+  --sl: #bada77;
+  --si: #2c3a06;
+  --sm: #546b12;
+  --sa: #6b9b10;
+  --sa2: #e9430c;
+  --bz: #2c3a06;
+  --j1: #6b9b10;
+  --j2: #c8871f;
+  --j3: #e9430c;
+  --j4: #25281d;
+  color-scheme: light;
+}
+
+/* ---- Bottle green & rani ---- */
+html[data-theme="bottlegreen"] {
+  --ink: #10301c;
+  --muted: #4a6a54;
+  --paper: #eef6f0;
+  --white: #fafefb;
+  --line: #d8e9dc;
+  --plum: #157a47;
+  --rose: #3fa36c;
+  --gold: #c8871f;
+  --shadow: 0 18px 55px #123a221f;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #c6e4cd;
+  --sw2: #9fd3ab;
+  --sc: #fafefb;
+  --sl: #97c9a4;
+  --si: #10301c;
+  --sm: #2f6b45;
+  --sa: #157a47;
+  --sa2: #d6136f;
+  --bz: #10301c;
+  --j1: #157a47;
+  --j2: #25281d;
+  --j3: #d6136f;
+  --j4: #c8871f;
+  color-scheme: light;
+}
+
+/* ---- Nilam & gold ---- */
+html[data-theme="nilam"] {
+  --ink: #141d4d;
+  --muted: #515c8d;
+  --paper: #eef0fb;
+  --white: #fafbff;
+  --line: #dbe0f5;
+  --plum: #3a4fa8;
+  --rose: #6b7fd0;
+  --gold: #e8a94a;
+  --shadow: 0 18px 55px #1b25581f;
+
+  /* stage palette — consumed by the stage views (Wave 4). */
+  --sw: #c3cdf0;
+  --sw2: #9aaae4;
+  --sc: #fafbff;
+  --sl: #94a4de;
+  --si: #141d4d;
+  --sm: #3b4a96;
+  --sa: #3a4fa8;
+  --sa2: #e8a94a;
+  --bz: #141d4d;
+  --j1: #4564b0;
+  --j2: #141d4d;
+  --j3: #e8a94a;
+  --j4: #d6136f;
+  color-scheme: light;
 }
 
 /* ---- Derived, theme-independent. One formula, every palette. --------------
@@ -279,6 +602,30 @@ html[data-theme="midnight"] {
 }
 .theme-dot[data-theme="midnight"] {
   background: linear-gradient(135deg, #242331, #e38cb5);
+}
+.theme-dot[data-theme="marigold"] {
+  background: linear-gradient(135deg, #e8a94a, #c8871f);
+}
+.theme-dot[data-theme="rani"] {
+  background: linear-gradient(135deg, #d6136f, #e8a94a);
+}
+.theme-dot[data-theme="vermillion"] {
+  background: linear-gradient(135deg, #e9430c, #c8871f);
+}
+.theme-dot[data-theme="aubergine"] {
+  background: linear-gradient(135deg, #732c37, #9b2b57);
+}
+.theme-dot[data-theme="peacock"] {
+  background: linear-gradient(135deg, #0e7490, #4564b0);
+}
+.theme-dot[data-theme="parrot"] {
+  background: linear-gradient(135deg, #6b9b10, #c8871f);
+}
+.theme-dot[data-theme="bottlegreen"] {
+  background: linear-gradient(135deg, #157a47, #d6136f);
+}
+.theme-dot[data-theme="nilam"] {
+  background: linear-gradient(135deg, #3a4fa8, #e8a94a);
 }
 } /* @layer components */
 
